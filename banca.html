@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>QR Codes RecGo — Banca</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f5efe0;color:#001d2d;padding:24px;margin:0}
+  h1{text-align:center;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;max-width:1100px;margin:auto}
+  .card{background:#fffdf9;border:1px solid #dfc7b7;border-radius:14px;padding:14px;text-align:center}
+  .card img{width:170px;height:170px;display:block;margin:0 auto 10px}
+  .card b{display:block;font-size:13px;margin-bottom:4px}
+  .card code{font-size:11px;color:#de581e;background:#fde9de;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>QR Codes dos Monumentos — RecGo</h1>
+<div class="grid" id="g"></div>
+<script>
+const itens=[
+  ['1 · Catedral da Sé (Olinda)','OLI_CATEDRAL_SE'],
+  ['2 · Mirante da Sé (Olinda)','OLI_MIRANTE_SE'],
+  ['3 · Mercado do Alto da Sé','OLI_MERCADO_SE'],
+  ['4 · Observatório Astronômico','OLI_OBSERVATORIO'],
+  ['5 · Casa de Alceu Valença','OLI_CASA_ALCEU'],
+  ['6 · Praça do Marco Zero','REC_PRACA_MARCO_ZERO'],
+  ['7 · Rosa dos Ventos','REC_ROSA_DOS_VENTOS'],
+  ['8 · Marco Zero Escultórico','REC_MARCO_ZERO_ESCULTURICO'],
+  ['9 · Paço do Frevo','REC_PACO_DO_FREVO'],
+  ['10 · Museu Cais do Sertão','REC_CAIS_SERTAO'],
+  ['11 · Igreja da Misericórdia','OLI_MISERICORDIA'],
+  ['12 · Ladeira da Misericórdia','OLI_LADEIRA_MISERICORDIA'],
+  ['13 · Ponte Maurício de Nassau','REC_PONTE_NASSAU'],
+  ['14 · Caixa Cultural Recife','REC_CAIXA_CULTURAL']
+];
+document.getElementById('g').innerHTML=itens.map(([nome,cod])=>`
+  <div class="card">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(cod)}" alt="${cod}">
+    <b>${nome}</b>
+    <code>${cod}</code>
+  </div>`).join('');
+</script>
+</body>
+</html>
