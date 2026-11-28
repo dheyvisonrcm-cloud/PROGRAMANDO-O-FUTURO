@@ -64,11 +64,14 @@ nav button{flex:1;border:0;background:none;font:600 12px var(--f);color:var(--mu
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--nv);color:#fff;padding:11px 16px;border-radius:12px;max-width:340px;z-index:9999;font-weight:600;display:none}
 #load{position:fixed;inset:0;background:#f5efe0ee;display:none;place-items:center;text-align:center;z-index:9998;font-weight:600}
 #reader{border-radius:14px;overflow:hidden;margin-top:10px}
+#zoom{position:fixed;inset:0;background:#001d2dcc;display:none;place-items:center;padding:24px;z-index:9997;text-align:center;color:#fff}
+#zoom img{width:270px;height:270px;object-fit:contain;filter:drop-shadow(0 12px 28px #0008)}
 </style>
 </head>
 <body>
 <div id="app"></div><div id="toast" role="alert"></div>
 <div id="load"><div><div style="font-size:42px">🌴</div>Acordando o servidor…<br><span class="mu">Na primeira visita pode levar alguns segundos.</span></div></div>
+<div id="zoom" onclick="this.style.display='none'"><div><img id="zimg" src="" alt=""><h2 id="ztit" style="color:#fff;margin-top:14px"></h2><p class="mu" style="color:#ffffffaa;margin-top:6px">Toque para fechar</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
@@ -90,6 +93,7 @@ const xpBar=p=>`<div class="bar"><i style="width:${p%100}%"></i></div><span clas
 const lvCard=(p,t)=>`<div class="lv"><div class="med">★</div><div><b>Nível ${lvl(p)} · ${t||'Olhar atento'}</b>${xpBar(p)}</div><span class="mu">${p%100}/100</span></div>`;
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3800)}
 const load=v=>$('#load').style.display=v?'grid':'none';
+function verSelo(src,nome){$('#zimg').src=src;$('#ztit').textContent=nome||'Selo conquistado';$('#zoom').style.display='grid'}
 function out(){stopQr();tok=me=null;localStorage.removeItem('access_token');sessionStorage.removeItem('access_token');auth('login')}
 async function api(p,o={}){
   const t=setTimeout(()=>load(1),1500);
@@ -203,12 +207,11 @@ function reward(r){
   const br=(me.brindes||[]).find(b=>b.nome_brinde===r.brinde_desbloqueado);
   const ms=(r.missoes_concluidas||[]).map(m=>`<div class="rd">🏆 Missão concluída: <b>${esc(m.titulo||m.nome||m)}</b>${m.pontos_recompensa?` · +${m.pontos_recompensa} XP`:''}</div>`).join('');
   shell(`${hd()}<div style="text-align:center;padding:16px 24px 0"><span class="tg o">Nova camada descoberta</span><h1 style="font-size:28px;line-height:36px;margin:10px 0 6px">Muito bem, ${esc(me.nome)}!</h1><p class="mu" style="font-size:13px">Você acabou de descobrir uma nova história de Olinda.</p>
-  ${r.brinde_desbloqueado?`<div class="med" style="width:110px;height:110px;margin:18px auto 8px;font-size:48px">${br?`<img src="${esc(br.imagem_url||IMG.selo(br.brinde_id))}" onerror="this.outerHTML='🏅'">`:'🏅'}</div><h3>${esc(r.brinde_desbloqueado)}</h3>`:'<div class="med" style="width:110px;height:110px;margin:18px auto;font-size:48px">⭐</div>'}</div>
+  ${r.brinde_desbloqueado?`<div class="med" style="width:110px;height:110px;margin:18px auto 8px;font-size:48px${br?';cursor:pointer':''}" ${br?`onclick="verSelo('${esc(br.imagem_url||IMG.selo(br.brinde_id))}','${esc(r.brinde_desbloqueado)}')"`:''}>${br?`<img src="${esc(br.imagem_url||IMG.selo(br.brinde_id))}" onerror="this.outerHTML='🏅'">`:'🏅'}</div><h3>${esc(r.brinde_desbloqueado)}</h3>`:'<div class="med" style="width:110px;height:110px;margin:18px auto;font-size:48px">⭐</div>'}</div>
   <div class="cd" style="text-align:center"><span class="eb" style="color:var(--bl)">Pontos conquistados</span><div class="big">+${r.pontos_ganhos} XP</div><span class="mu">Missão concluída · camada registrada</span></div>${ms}
   <div class="pad"><div style="display:flex;justify-content:space-between;font-size:12px"><b>Próximo nível</b><span class="mu">${me.pontos_totais} / ${lvl(me.pontos_totais)*100} XP</span></div><div class="bar"><i style="width:${me.pontos_totais%100}%"></i></div>
   <button class="btn" onclick="run(mapv)">Voltar ao mapa</button><button class="btn g" onclick="run(conqv)">Ver minhas conquistas &nbsp;→</button><p class="mu" style="text-align:center;margin-top:12px;font-size:11px">Seu progresso fica salvo no seu perfil.</p></div>`);
 }
-
 /* 08 Conquistas */
 async function conqv(){
   const[u,ms,ts]=await Promise.all([api('/usuarios/me'),api('/missoes'),api('/trilhas')]);me=u;
@@ -216,7 +219,7 @@ async function conqv(){
   shell(`<div class="hd" style="border:0"><h2 style="color:var(--nv)">Minhas conquistas</h2><button class="med" style="width:28px;height:28px;font:700 13px var(--f);border:0;background:var(--or);color:#fff" onclick="run(perfilv)">${esc(u.nome[0]||'?').toUpperCase()}</button></div>
   <div class="pad"><p class="eb" style="color:var(--bl)">Seu caminho por Olinda</p><h1 style="margin:4px 0">Cada lugar deixa uma marca.</h1><p class="mu" style="font-size:13px">Você está construindo sua própria coleção.</p></div>${lvCard(u.pontos_totais)}
   <div class="pad"><h3>Seu percurso</h3></div><div class="g3" style="margin-top:10px"><div class="st"><b>${u.monumentos_conquistados}</b>Lugares visitados</div><div class="st"><b>${bs.length}</b>Selos</div><div class="st"><b>${u.pontos_totais}</b>XP conquistados</div></div>
-  <div class="sc"><h3>Selos colecionados</h3></div><div class="g3">${bs.map(b=>`<div class="selo"><div class="med"><img src="${esc(b.imagem_url||IMG.selo(b.brinde_id))}" alt="" onerror="this.outerHTML='🏅'"></div>${esc(b.nome_brinde)}</div>`).join('')||'<p class="mu" style="grid-column:1/-1">Visite um lugar e leia o QR Code para ganhar seu primeiro selo.</p>'}</div>
+  <div class="sc"><h3>Selos colecionados</h3></div><div class="g3">${bs.map(b=>`<div class="selo"><div class="med"><img src="${esc(b.imagem_url||IMG.selo(b.brinde_id))}" alt="" onerror="this.outerHTML='🏅'"></div>${esc(b.nome_brinde)}</div>`).join('')||'<p class="mu" style="grid-column:1/-1">Visite um lugar e leia o QR Code para ganhar seu primeiro selo.</p>'}</div><div class="sc"><h3>Selos colecionados</h3></div><div class="g3">${bs.map(b=>{const src=esc(b.imagem_url||IMG.selo(b.brinde_id));return`<div class="selo" style="cursor:pointer" onclick="verSelo('${src}','${esc(b.nome_brinde)}')"><div class="med"><img src="${src}" alt="" onerror="this.outerHTML='🏅'"></div>${esc(b.nome_brinde)}</div>`}).join('')||'<p class="mu" style="grid-column:1/-1">Visite um lugar e leia o QR Code para ganhar seu primeiro selo.</p>'}</div>
   <div class="sc"><h3>Missões</h3></div>${ms.map(m=>`<div class="cd"><b>${m.concluida?'✅ ':''}${esc(m.titulo)}</b> <span class="tg o">+${m.pontos_recompensa} XP</span><p class="mu" style="margin-top:4px">${esc(m.descricao_missao)}</p><div class="bar"><i style="width:${m.total?Math.round(100*m.progresso/m.total):0}%"></i></div><span class="mu">${m.progresso}/${m.total}</span></div>`).join('')}
   <div class="sc"><h3>Trilhas</h3></div>${ts.map((t,i)=>{const p=pg[i];return `<div class="cd"><b>${esc(t.nome_trilha)}</b><p class="mu" style="margin-top:4px">${esc(t.descricao_trilha||'')}</p>${p?`<div class="bar"><i style="width:${Math.round(100*p.etapas_concluidas/p.total_etapas)}%"></i></div><span class="mu">${p.etapas_concluidas}/${p.total_etapas}${p.proximo_monumento?' · próximo: '+esc(p.proximo_monumento.nome_monumento):' · trilha concluída'}</span>`:`<button class="btn g" style="height:42px;margin-top:10px" onclick="run(()=>ini(${t.id_trilha}))">Iniciar trilha</button>`}</div>`}).join('')}`,'conq');
 }
