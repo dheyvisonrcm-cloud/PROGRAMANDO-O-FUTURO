@@ -110,7 +110,7 @@ function auth(m){
   const c=m=='cad';
   shell(`${hd(c?'<button class="lnk" onclick="auth(\'login\')">Já tem conta?</button>':'<button class="lnk" onclick="toast(\'Ajuda em breve.\')">Ajuda</button>')}
   <div class="pad" style="padding-top:24px"><div style="display:flex;justify-content:space-between;gap:12px"><div><p class="eb">${c?'Sua primeira camada':'Sua próxima camada'}</p>
-  <h1 style="margin-top:8px">${c?'Olinda tem muito<br>para você descobrir.':'Que bom ter você<br>de volta.'}</h1><p class="mu" style="margin-top:12px;max-width:222px;font-size:12px;line-height:19px">${c?'Crie sua conta e guarde cada descoberta.':'Entre para continuar descobrindo a cidade.'}</p></div>${art(IMG.arco,'hero')} </div>
+  <h1 style="margin-top:8px">${c?'Olinda tem muito<br>para você descobrir.':'preparado para<br>explorar?.'}</h1><p class="mu" style="margin-top:12px;max-width:222px;font-size:12px;line-height:19px">${c?'Crie sua conta e guarde cada descoberta.':'Entre para descobrir a história por trás dos prédios.'}</p></div>${art(IMG.arco,'hero')} </div>
   <form id="f" style="margin-top:22px">${c?'<div class="f"><label>Nome</label><div><span>👤</span><input name="nome" placeholder="Como você quer ser chamado?" required></div></div>':''}
   <div class="f"><label>E-mail</label><div><span>✉️</span><input name="email" type="email" placeholder="voce@email.com" required></div></div>
   <div class="f"><label>Senha</label><div><span>🔒</span><input name="senha" id="pw" type="password" placeholder="${c?'Crie uma senha (6 a 72 caracteres)':'Digite sua senha'}" ${c?'minlength="6" maxlength="72"':''} required><button type="button" onclick="pw.type=pw.type=='password'?'text':'password'">Ver</button></div></div>
