@@ -200,9 +200,10 @@ async function resg(code){if(!code)return toast('Informe o código do QR Code.')
 
 /* 07 Recompensa */
 function reward(r){
+  const br=(me.brindes||[]).find(b=>b.nome_brinde===r.brinde_desbloqueado);
   const ms=(r.missoes_concluidas||[]).map(m=>`<div class="rd">🏆 Missão concluída: <b>${esc(m.titulo||m.nome||m)}</b>${m.pontos_recompensa?` · +${m.pontos_recompensa} XP`:''}</div>`).join('');
   shell(`${hd()}<div style="text-align:center;padding:16px 24px 0"><span class="tg o">Nova camada descoberta</span><h1 style="font-size:28px;line-height:36px;margin:10px 0 6px">Muito bem, ${esc(me.nome)}!</h1><p class="mu" style="font-size:13px">Você acabou de descobrir uma nova história de Olinda.</p>
-  ${r.brinde_desbloqueado?`<div class="med" style="width:110px;height:110px;margin:18px auto 8px;font-size:48px">🏅</div><h3>${esc(r.brinde_desbloqueado)}</h3>`:'<div class="med" style="width:110px;height:110px;margin:18px auto;font-size:48px">⭐</div>'}</div>
+  ${r.brinde_desbloqueado?`<div class="med" style="width:110px;height:110px;margin:18px auto 8px;font-size:48px">${br?`<img src="${esc(br.imagem_url||IMG.selo(br.brinde_id))}" onerror="this.outerHTML='🏅'">`:'🏅'}</div><h3>${esc(r.brinde_desbloqueado)}</h3>`:'<div class="med" style="width:110px;height:110px;margin:18px auto;font-size:48px">⭐</div>'}</div>
   <div class="cd" style="text-align:center"><span class="eb" style="color:var(--bl)">Pontos conquistados</span><div class="big">+${r.pontos_ganhos} XP</div><span class="mu">Missão concluída · camada registrada</span></div>${ms}
   <div class="pad"><div style="display:flex;justify-content:space-between;font-size:12px"><b>Próximo nível</b><span class="mu">${me.pontos_totais} / ${lvl(me.pontos_totais)*100} XP</span></div><div class="bar"><i style="width:${me.pontos_totais%100}%"></i></div>
   <button class="btn" onclick="run(mapv)">Voltar ao mapa</button><button class="btn g" onclick="run(conqv)">Ver minhas conquistas &nbsp;→</button><p class="mu" style="text-align:center;margin-top:12px;font-size:11px">Seu progresso fica salvo no seu perfil.</p></div>`);
