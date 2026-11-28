@@ -132,7 +132,8 @@ function auth(m){
 
 /* 03 Mapa */
 async function mapv(){
-  me=await api('/usuarios/me');if(!mons.length)mons=await api('/monumentos');
+ const [u,d]=await Promise.all([api('/usuarios/me'),api('/diario').catch(()=>({conquistas:[]}))]);
+me=u;window.conqs=d.conquistas||[];if(!mons.length)mons=await api('/monumentos');
   shell(`${hd(`<span class="xp">Nível ${lvl(me.pontos_totais)} · ${me.pontos_totais} XP</span>`)}
   <div class="row" style="justify-content:space-between;padding-top:14px"><div><h2 style="font-size:22px;color:var(--nv)">Olá, ${esc(me.nome)}!</h2><p class="mu">Que camada você vai descobrir?</p></div><button class="chip ${near?'on':''}" onclick="nearMe()">📍 Perto de mim</button></div>
   <div class="row" style="margin-top:12px"><input class="q" id="q" placeholder="🔍 Buscar lugar" oninput="busca()"><button class="chip s" id="tg" onclick="tgl()">Lista</button></div>
@@ -145,7 +146,11 @@ async function mapv(){
   if(pts.length)map.fitBounds(pts,{padding:[30,30]});
   lista();gps();sel(prox());
 }
-function prox(){let b=0,bd=1e12;mons.forEach((m,i)=>{const d=dist(m);if(d!=null&&d<bd){bd=d;b=i}});return b}
+function prox(){
+  const feitos=new Set((window.conqs||[]).map(c=>c.id_monumento));
+  const i=mons.findIndex(m=>!feitos.has(m.id_monumento));
+  return i>=0?i:0;
+}
 function gps(){if(!navigator.geolocation||gps.on)return;gps.on=1;
   navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];
     if(map&&$('#map')){um?um.setLatLng(pos):um=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#2a6df4',fillOpacity:1}).addTo(map);lista()}},()=>{},{enableHighAccuracy:true})}
@@ -154,7 +159,13 @@ function lista(){const l=$('#lst');if(!l)return;const q=($('#q').value||'').toLo
   if(near)a=a.filter(x=>x.d!=null).sort((x,y)=>x.d-y.d);
   l.innerHTML=a.map(({m,i,d})=>`<div class="cd" onclick="run(()=>pv(${i}))"><b>${esc(nm(m))}</b><br><span class="mu">${esc(m.cidade||'')} ${fmt(d)}${d!=null&&d<=200?' · você está aqui':''}</span></div>`).join('')||'<p class="pad mu">Nenhum lugar encontrado.'+(near?' Ative o GPS para ver os lugares perto de você.':'')+'</p>'}
 function busca(){lista();if($('#lst').hidden)tgl(1)}
-function sel(i){const m=mons[i];if(!m)return;const d=dist(m);$('#sel').innerHTML=`<div class="sh">${art(IMG.mon(m.id_monumento))}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:12px;color:var(--bl)">Próxima descoberta</b><span class="mu" style="font-size:10px">${fmt(d)}</span></div><h2 style="font-size:20px;margin:6px 0 2px">${esc(nm(m))}</h2><p class="mu">${esc(m.cidade||'História, vistas e novas camadas.')}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="tg o">+ Novo local</span><button class="lnk" style="font-size:12px" onclick="run(()=>pv(${i}))">Ver local →</button></div></div></div>`}
+function sel(i){
+  const feitos=new Set((window.conqs||[]).map(c=>c.id_monumento));
+  if(i===undefined){i=mons.findIndex(m=>!feitos.has(m.id_monumento));if(i<0)i=0}
+  const m=mons[i];if(!m)return;
+  const d=dist(m),ja=feitos.has(m.id_monumento),tudo=feitos.size>=mons.length&&mons.length>0;
+  $('#sel').innerHTML=`<div class="sh">${art(IMG.mon(m.id_monumento))}<div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:12px;color:var(--bl)">${tudo?'Roteiro concluído!':ja?'Local já explorado':'Próxima descoberta'}</b><span class="mu" style="font-size:10px">${fmt(d)}</span></div><h2 style="font-size:20px;margin:6px 0 2px">${esc(nm(m))}</h2><p class="mu">${esc(m.cidade||'História, vistas e novas camadas.')}</p><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="tg ${ja?'':'o'}">${ja?'✓ Visitado':'+ Novo local'}</span><button class="lnk" style="font-size:12px" onclick="run(()=>pv(${i}))">Ver local →</button></div></div></div>`;
+}
 function nearMe(){if(!pos)return toast('Ative a localização do aparelho para usar “Perto de mim”.');near=!near;mapv().then(()=>{if(near){map.flyTo(pos,17);tgl(1)}}).catch(e=>toast(e.message))}
 function tgl(on){const l=$('#lst'),m=$('#map'),s=on||l.hidden;l.hidden=!s;m.hidden=s;$('#sel').hidden=s;$('#tg').textContent=s?'Mapa':'Lista';if(!s)map.invalidateSize()}
 
