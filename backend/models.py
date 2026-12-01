@@ -202,10 +202,6 @@ class UsuarioNarrativa(Base):
         UniqueConstraint("id_usuario", "id_narrativa_monumento", name="uq_usuario_narrativa"),
     )
 
-=====================================================================
-QUIZ - trechos para colar no back-end (3 arquivos)
-Depois de colar: commit + deploy no Render.
-=====================================================================
 
 ----- 1) models.py (no final do arquivo) -----
 
@@ -222,60 +218,3 @@ class QuizMonumento(Base):
     dica = Column(String(200), nullable=True)
 
 
------ 2) schemas.py (no final; confira se Optional e List ja estao importados) -----
-
-class OpcaoQuiz(BaseModel):
-    letra: str
-    texto: str
-
-
-class QuizResponse(BaseModel):
-    # IMPORTANTE: nao tem resposta_correta nem dica. A resposta e conferida no servidor.
-    id_quiz: int
-    pergunta: str
-    opcoes: List[OpcaoQuiz]
-
-
-class RespostaQuiz(BaseModel):
-    resposta: str = Field(pattern="^[ABC]$")   # Field ja esta importado do pydantic
-
-
-class ResultadoQuiz(BaseModel):
-    correta: bool
-    dica: Optional[str] = None
-
-
------ 3) main.py (no final; usa random, get_current_user, get_db ja existentes) -----
-
-@app.get("/monumentos/{id_monumento}/quiz", response_model=schemas.QuizResponse, tags=["Quiz"])
-def sortear_quiz(id_monumento: int, db: Session = Depends(get_db)):
-    quizzes = db.query(models.QuizMonumento).filter(
-        models.QuizMonumento.id_monumento == id_monumento
-    ).all()
-    if not quizzes:
-        raise HTTPException(status_code=404, detail="Este monumento ainda não tem quiz.")
-    q = random.choice(quizzes)
-    return {
-        "id_quiz": q.id_quiz,
-        "pergunta": q.pergunta,
-        "opcoes": [
-            {"letra": "A", "texto": q.opcao_a},
-            {"letra": "B", "texto": q.opcao_b},
-            {"letra": "C", "texto": q.opcao_c},
-        ],
-    }
-
-
-@app.post("/quiz/{id_quiz}/responder", response_model=schemas.ResultadoQuiz, tags=["Quiz"])
-def responder_quiz(
-    id_quiz: int,
-    payload: schemas.RespostaQuiz,
-    usuario: models.Usuario = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    q = db.query(models.QuizMonumento).filter(models.QuizMonumento.id_quiz == id_quiz).first()
-    if not q:
-        raise HTTPException(status_code=404, detail="Quiz não encontrado.")
-    if payload.resposta == q.resposta_correta.strip():
-        return {"correta": True, "dica": None}
-    return {"correta": False, "dica": q.dica}
