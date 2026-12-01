@@ -593,3 +593,38 @@ def obter_diario(
             for um, m in missoes
         ],
     }
+
+
+
+@app.get("/monumentos/{id_monumento}/quiz", response_model=schemas.QuizResponse, tags=["Quiz"])
+def sortear_quiz(id_monumento: int, db: Session = Depends(get_db)):
+    quizzes = db.query(models.QuizMonumento).filter(
+        models.QuizMonumento.id_monumento == id_monumento
+    ).all()
+    if not quizzes:
+        raise HTTPException(status_code=404, detail="Este monumento ainda não tem quiz.")
+    q = random.choice(quizzes)
+    return {
+        "id_quiz": q.id_quiz,
+        "pergunta": q.pergunta,
+        "opcoes": [
+            {"letra": "A", "texto": q.opcao_a},
+            {"letra": "B", "texto": q.opcao_b},
+            {"letra": "C", "texto": q.opcao_c},
+        ],
+    }
+
+
+@app.post("/quiz/{id_quiz}/responder", response_model=schemas.ResultadoQuiz, tags=["Quiz"])
+def responder_quiz(
+    id_quiz: int,
+    payload: schemas.RespostaQuiz,
+    usuario: models.Usuario = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    q = db.query(models.QuizMonumento).filter(models.QuizMonumento.id_quiz == id_quiz).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Quiz não encontrado.")
+    if payload.resposta == q.resposta_correta.strip():
+        return {"correta": True, "dica": None}
+    return {"correta": False, "dica": q.dica}
