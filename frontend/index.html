@@ -155,11 +155,12 @@ function prox(){
 function gps(){if(!navigator.geolocation||gps.on)return;gps.on=1;
   navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];
     if(map&&$('#map')){um?um.setLatLng(pos):um=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#2a6df4',fillOpacity:1}).addTo(map);lista()}},()=>{},{enableHighAccuracy:true})}
-function lista(){const l=$('#lst');if(!l)return;const q=($('#q').value||'').toLowerCase();
-  let a=mons.map((m,i)=>({m,i,d:dist(m)})).filter(x=>nm(x.m).toLowerCase().includes(q));
+function lista(){const l=$('#lst');if(!l)return;
+  const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const q=norm($('#q').value.trim());
+  let a=mons.map((m,i)=>({m,i,d:dist(m)})).filter(x=>!q||norm(`${nm(x.m)} ${x.m.cidade||''}`).includes(q));
   if(near)a=a.filter(x=>x.d!=null).sort((x,y)=>x.d-y.d);
   l.innerHTML=a.map(({m,i,d})=>`<div class="cd" onclick="run(()=>pv(${i}))"><b>${esc(nm(m))}</b><br><span class="mu">${esc(m.cidade||'')} ${fmt(d)}${d!=null&&d<=200?' · você está aqui':''}</span></div>`).join('')||'<p class="pad mu">Nenhum lugar encontrado.'+(near?' Ative o GPS para ver os lugares perto de você.':'')+'</p>'}
-function busca(){lista();if($('#lst').hidden)tgl(1)}
 function sel(i){
   const feitos=new Set((window.conqs||[]).map(c=>c.id_monumento));
   if(i===undefined){i=mons.findIndex(m=>!feitos.has(m.id_monumento));if(i<0)i=0}
