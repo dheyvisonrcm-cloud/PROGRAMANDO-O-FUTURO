@@ -181,3 +181,23 @@ class PosicaoUsuario(BaseModel):
 class ConcluirMissaoResponse(BaseModel):
     mensagem: str
     distancia_metros: int
+
+class OpcaoQuiz(BaseModel):
+    letra: str
+    texto: str
+ 
+ 
+class QuizResponse(BaseModel):
+    # IMPORTANTE: nao tem resposta_correta nem dica. A resposta e conferida no servidor.
+    id_quiz: int
+    pergunta: str
+    opcoes: List[OpcaoQuiz]
+ 
+ 
+class RespostaQuiz(BaseModel):
+    resposta: str = Field(pattern="^[ABC]$")   # Field ja esta importado do pydantic
+ 
+ 
+class ResultadoQuiz(BaseModel):
+    correta: bool
+    dica: Optional[str] = None
