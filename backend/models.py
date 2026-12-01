@@ -203,7 +203,7 @@ class UsuarioNarrativa(Base):
     )
 
 
------ 1) models.py (no final do arquivo) -----
+
 
 class QuizMonumento(Base):
     __tablename__ = "quiz_monumento"
