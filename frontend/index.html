@@ -63,6 +63,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-w
 nav button{flex:1;border:0;background:none;font:600 12px var(--f);color:var(--mu);padding:4px;cursor:pointer}nav b{display:block;font-size:22px;font-weight:400}nav .on{color:var(--or)}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--nv);color:#fff;padding:11px 16px;border-radius:12px;max-width:340px;z-index:9999;font-weight:600;display:none}
 #load{position:fixed;inset:0;background:#f5efe0ee;display:none;place-items:center;text-align:center;z-index:9998;font-weight:600}
+.op{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:13px;margin-top:10px;border:1.5px solid var(--bd);border-radius:12px;background:var(--cd);font:600 14px var(--f);color:var(--tx);cursor:pointer}.op b{width:26px;height:26px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-size:12px;flex:none}.op.on{border-color:var(--or);background:#fde9de}.op:disabled{opacity:.7}
 #reader{border-radius:14px;overflow:hidden;margin-top:10px}
 #zoom{position:fixed;inset:0;background:#001d2dcc;display:none;place-items:center;padding:24px;z-index:9997;text-align:center;color:#fff}
 #zoom img{width:270px;height:270px;object-fit:contain;filter:drop-shadow(0 12px 28px #0008)}
@@ -193,20 +194,33 @@ async function storyv(more){
   <p class="lore" style="margin-top:0">${esc(story.texto_narrativa)}</p>
   <div class="cd" onclick="run(salvar)" style="cursor:pointer;display:flex;justify-content:space-between"><b>🔖 Salvar no diário</b><span>+</span></div>
   <div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i+1==layer?'on':''}"></i>`).join('')}</div>
-  <div class="pad">${n>1?'<button class="btn g" onclick="run(()=>storyv(1))">Próxima camada &nbsp;→</button>':''}<button class="btn" onclick="chal()">Ir para o desafio &nbsp;→</button></div>${foot()}`);
+  <div class="pad">${n>1?'<button class="btn g" onclick="run(()=>storyv(1))">Próxima camada &nbsp;→</button>':''}<button class="btn" onclick="run(chal)">Ir para o desafio &nbsp;→</button></div>${foot()}`);
 }
 async function salvar(){await api(`/narrativas/${story.id_narrativa_monumento}/salvar`,{method:'POST'});toast('História salva no seu diário.')}
 
 /* 06 Desafio e QR Code */
-function chal(){
-  shell(`<div class="top"><button class="bk" onclick="run(()=>storyv(0))">‹ História</button><span style="font-size:12px;color:var(--bl)">MISSÃO · 1/1</span><span></span></div>
-  <div class="pad" style="margin-top:14px"><span class="tg">Missão · Observe o lugar</span></div>${art(IMG.mon(cur.id_monumento),'w')}
-  <div class="pad"><h2 style="color:var(--tx)">${esc(story.desafio||'Observe o lugar com calma e encontre um detalhe que só você notou.')}</h2><p style="color:var(--bl);font-size:12px;margin-top:8px">Faça com calma. Errar faz parte da descoberta.</p>
-  <button class="btn" id="ok" onclick="$('#ok').hidden=true;$('#qb').hidden=false">Concluí o desafio</button>
-  <div id="qb" hidden><div class="rd"><b>Quase lá!</b><p style="color:var(--bl);font-size:12px">Agora registre a descoberta: aponte a câmera para o QR Code do local ou digite o código.</p></div>
+let Q=null,qa=null;
+async function chal(){
+  let q=null;try{q=await api(`/monumentos/${cur.id_monumento}/quiz`)}catch(e){}Q=q;qa=null;
+  shell(`<div class="top"><button class="bk" onclick="run(()=>storyv(0))">‹ História</button><span style="font-size:12px;color:var(--bl)">${q?'QUIZ':'MISSÃO · 1/1'}</span><span></span></div>
+  <div class="pad" style="margin-top:14px"><span class="tg">${q?'Missão · Responda e avance':'Missão · Observe o lugar'}</span></div>${art(IMG.mon(cur.id_monumento),'w')}
+  <div class="pad"><h2 style="color:var(--tx)">${esc(q?q.pergunta:story.desafio||'Observe o lugar com calma e encontre um detalhe que só você notou.')}</h2>
+  ${q?`<div id="ops">${q.opcoes.map(o=>`<button class="op" onclick="pick('${o.letra}',this)"><b>${o.letra}</b>${esc(o.texto)}</button>`).join('')}</div><div id="fb"></div><button class="btn" id="ok" onclick="run(resp)">Responder</button>`
+  :`<p style="color:var(--bl);font-size:12px;margin-top:8px">Faça com calma. Errar faz parte da descoberta.</p><button class="btn" id="ok" onclick="$('#ok').hidden=true;$('#qb').hidden=false">Concluí o desafio</button>`}
+  <div id="qb" hidden><div class="rd"><b>${q?'Acertou!':'Quase lá!'}</b><p style="color:var(--bl);font-size:12px">Agora registre a descoberta: aponte a câmera para o QR Code do local ou digite o código.</p></div>
   <button class="btn" onclick="scan()">Ler QR Code com a câmera</button><div id="reader"></div>
   <input class="q" id="cod" placeholder="Ou digite o código do local" style="width:100%;height:48px;margin-top:12px"><button class="btn g" onclick="run(()=>resg($('#cod').value.trim()))">Validar código</button></div>
   <p class="mu" style="text-align:center;margin-top:14px;font-size:11px">Dica: você pode voltar à história a qualquer momento.</p></div>${foot()}`);
+}
+function pick(l,b){qa=l;document.querySelectorAll('.op').forEach(x=>x.classList.toggle('on',x==b))}
+async function resp(){
+  if(!qa)return toast('Escolha uma alternativa.');
+  const r=await api(`/quiz/${Q.id_quiz}/responder`,{method:'POST',body:JSON.stringify({resposta:qa})});
+  if(r.correta){document.querySelectorAll('.op').forEach(x=>x.disabled=true);$('#ok').hidden=true;
+    $('#fb').innerHTML='<div class="rd" style="border-left-color:var(--gr)"><b>Acertou!</b> Agora é só registrar a descoberta no local.</div>';
+    $('#qb').hidden=false;$('#qb').scrollIntoView({behavior:'smooth'})}
+  else{$('#fb').innerHTML=`<div class="rd"><b>Quase lá - tente mais uma vez.</b><p style="color:var(--bl);font-size:12px">${esc(r.dica||'')}</p></div>`;
+    qa=null;document.querySelectorAll('.op').forEach(x=>x.classList.remove('on'))}
 }
 function scan(){stopQr();qr=new Html5Qrcode('reader');
   qr.start({facingMode:'environment'},{fps:10,qrbox:220},t=>{stopQr();run(()=>resg(t))}).catch(()=>{qr=null;toast('Não foi possível abrir a câmera. Digite o código manualmente.')})}
