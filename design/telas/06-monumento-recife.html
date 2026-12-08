@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<!--
+  RecGO · 06-monumento-recife · Monumento · Recife
+  REFERÊNCIA VISUAL — NÃO É CÓDIGO DO APP.
+  Exportado do protótipo de design para consulta de layout, estados e textos.
+  O app deve ser reimplementado em React + Vite + TypeScript usando ../tokens.css e ../componentes.md.
+  Abre direto no navegador (precisa de internet para fontes, React e o mapa).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>RecGO · Monumento · Recife (referência visual)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,0..1,0&amp;display=block" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="./_runtime/image-slot.js"></script>
+<style>
+body{margin:0;background:#E7E1D3;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#02495B;-webkit-font-smoothing:antialiased}
+a{color:#027A9A}a:hover{color:#02495B}
+*{box-sizing:border-box}
+.rg-scroll::-webkit-scrollbar{display:none}
+.rg-scroll>*{flex-shrink:0}
+input::placeholder{color:rgba(2,73,91,.45)}
+@keyframes recgo-halo{0%,100%{box-shadow:0 0 0 5px rgba(247,178,47,.55),0 0 16px 4px rgba(247,178,47,.45)}50%{box-shadow:0 0 0 10px rgba(247,178,47,.35),0 0 28px 10px rgba(247,178,47,.55)}}
+@keyframes recgo-pop{0%{transform:translateY(24px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@keyframes recgo-up{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes recgo-scan{0%,100%{top:8%}50%{top:88%}}
+@keyframes recgo-pulse{0%{transform:scale(.78);opacity:.95}100%{transform:scale(1.45);opacity:0}}
+@keyframes recgo-zzz{0%{transform:translate(0,0) scale(.9);opacity:1}100%{transform:translate(3px,-12px) scale(1.15);opacity:0}}
+@keyframes recgo-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-pin-anim]{animation:none !important;opacity:1 !important;transform:none !important}[data-pin-pulse]{display:none !important}}
+@keyframes recgo-spin{to{transform:rotate(360deg)}}
+@keyframes recgo-fade{0%{opacity:0;transform:translate(-50%,8px)}100%{opacity:1;transform:translate(-50%,0)}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:48px;padding:40px 24px">
+
+<sc-if value="{{ showGuide }}" hint-placeholder-val="{{ true }}">
+<aside style="width:300px;max-width:100%;display:flex;flex-direction:column;gap:22px;padding-top:12px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <img src="../assets/marca/recgo-logo.png" alt="RecGO" style="width:190px;height:auto;display:block;margin-left:-10px">
+    <div style="font-size:14px;font-weight:600;line-height:1.45;text-wrap:pretty">Protótipo navegável · 13 telas e os estados de erro. Toque num pin para a prévia e use “Teleportar” para acordar um monumento.</div>
+  </div>
+  <sc-for list="{{ guideGroups }}" as="g" hint-placeholder-count="3">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:4px">{{ g.title }}</div>
+      <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+        <button onClick="{{ it.onClick }}" style="display:flex;align-items:center;gap:10px;text-align:left;border:none;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:10px;cursor:pointer;background:{{ it.bg }};color:{{ it.color }}"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;opacity:.75">{{ it.num }}</span>{{ it.label }}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(2,73,91,.15);padding-top:16px">
+    <div style="font-size:13px;line-height:1.5;opacity:.85;text-wrap:pretty">Fotos dos monumentos e rodapés em aquarela são espaços para arrastar as imagens reais. Selos aparecem como marcadores.</div>
+    <button onClick="{{ resetDemo }}" style="align-self:flex-start;border:1.5px solid #02495B;background:transparent;color:#02495B;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer">Reiniciar demo</button>
+  </div>
+</aside>
+</sc-if>
+
+<div style="flex:none;padding:10px;background:#111A1D;border-radius:40px;box-shadow:0 30px 60px rgba(2,40,50,.28),inset 0 0 0 2px #2A3438">
+<div style="position:relative;width:360px;height:800px;border-radius:30px;overflow:hidden;background:#F5EFE0;isolation:isolate">
+
+  <div ref="{{ mapRef }}" style="position:absolute;inset:0;background:#F5EFE0"></div>
+
+  <div style="position:absolute;top:9px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#0B1113;z-index:70"></div>
+  <div style="position:absolute;top:0;left:0;right:0;height:32px;z-index:69;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px;font-weight:600;pointer-events:none;color:{{ statusColor }}">
+    <span>12:30</span>
+    <div style="display:flex;gap:4px;align-items:center"><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1">wifi</span><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1">signal_cellular_alt</span><span style="font-family:'Material Symbols Rounded';font-size:16px;line-height:1">battery_full</span></div>
+  </div>
+
+  <sc-if value="{{ showMapUI }}">
+    <div style="position:absolute;top:42px;left:20px;right:20px;z-index:15;display:flex;justify-content:space-between;align-items:center;pointer-events:none">
+      <div style="pointer-events:auto;display:flex;align-items:center;background:#FDF4E1;padding:3px 8px;border-radius:999px;box-shadow:0 2px 12px rgba(2,73,91,.18)"><img src="../assets/marca/recgo-logo.png" alt="RecGO" style="height:34px;width:auto;display:block"></div>
+      <button onClick="{{ toPerfil }}" style="pointer-events:auto;border:none;font:inherit;cursor:pointer;background:#02495B;color:#FDF4E1;padding:6px 14px 6px 6px;border-radius:999px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;box-shadow:0 2px 12px rgba(2,73,91,.25)"><span style="background:#F7B22F;color:#02495B;border-radius:999px;padding:4px 9px">{{ lvLabel }}</span>{{ ptsLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isMapa }}">
+    <button onClick="{{ center }}" aria-label="Centralizar em mim" style="position:absolute;right:20px;bottom:{{ centerBtnBottom }}px;z-index:15;width:50px;height:50px;border-radius:16px;border:none;background:#FDF4E1;color:#027A9A;box-shadow:0 3px 12px rgba(2,73,91,.22);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:bottom .3s"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1">my_location</span></button>
+    <sc-if value="{{ gpsOff }}">
+      <div style="position:absolute;top:94px;left:20px;right:20px;z-index:15;background:#FDF4E1;border:2px solid #02495B;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(2,73,91,.22)">
+        <div style="display:flex;gap:10px;align-items:flex-start"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;flex:none">location_off</span><div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:800">Localização desligada</span><span style="font-size:14px;font-weight:600;line-height:1.45;text-wrap:pretty">Dá para explorar o mapa e ler as histórias. Para acordar os monumentos e resgatar selos, o RecGO precisa saber onde você está.</span></div></div>
+        <button onClick="{{ enableGps }}" style="height:48px;border:none;border-radius:14px;background:#02495B;color:#FDF4E1;font:inherit;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;">my_location</span>Ativar localização</button>
+      </div>
+    </sc-if>
+    <div style="position:absolute;left:20px;bottom:88px;z-index:14;font-size:12px;font-weight:600;color:#02495B;background:rgba(245,239,224,.85);padding:2px 8px;border-radius:6px">© OpenStreetMap · OpenFreeMap</div>
+    <sc-if value="{{ showOxe }}">
+      <div style="position:absolute;left:20px;right:20px;bottom:92px;z-index:16;background:#FDF4E1;border:2px solid #F7B22F;border-radius:22px;padding:14px 14px 14px 12px;box-shadow:0 12px 32px rgba(2,73,91,.28);display:flex;gap:12px;align-items:center;animation:recgo-pop .5s cubic-bezier(.2,1.4,.4,1)">
+        <div style="width:78px;height:78px;flex:none;border-radius:12px;padding:10px;background-color:{{ oxeCor }};background-image:radial-gradient(circle at 0 0,#FDF4E1 0 9px,transparent 10px),radial-gradient(circle at 100% 0,#FDF4E1 0 9px,transparent 10px),radial-gradient(circle at 0 100%,#FDF4E1 0 9px,transparent 10px),radial-gradient(circle at 100% 100%,#FDF4E1 0 9px,transparent 10px);box-shadow:0 2px 0 rgba(2,73,91,.18)"><div style="width:100%;height:100%;border-radius:7px;background:repeating-linear-gradient(135deg,#EADFC6 0 6px,#F6EEDC 6px 12px);display:flex;align-items:center;justify-content:center;font:600 12px ui-monospace,Menlo,monospace;color:#02495B">selo</div></div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+          <div style="font-size:17px;font-weight:800;color:#D25316">Oxe, você chegou!</div>
+          <div style="font-size:14px;font-weight:600;line-height:1.35;text-wrap:pretty">{{ oxeNome }} acordou.</div>
+          <button onClick="{{ oxeVer }}" style="margin-top:6px;align-self:flex-start;height:40px;padding:0 16px;border:none;border-radius:12px;background:#D25316;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #A3400F">Ver história</button>
+        </div>
+        <button onClick="{{ oxeClose }}" aria-label="Fechar" style="position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;background:transparent;color:#02495B;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">close</span></button>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isPrevia }}">
+    <div onClick="{{ closePreview }}" style="position:absolute;inset:0;z-index:30;background:rgba(2,40,50,.22)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:31;background:#F5EFE0;border-radius:28px 28px 0 0;padding:10px 20px 34px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 30px rgba(0,0,0,.15);animation:recgo-up .35s ease-out">
+      <div style="align-self:center;width:40px;height:5px;border-radius:3px;background:rgba(2,73,91,.25)"></div>
+      <div style="display:flex;gap:16px;align-items:flex-end">
+        <div style="flex:none;padding:5px 5px 0;border-radius:64px 64px 0 0;border:2.5px solid #F2A33A;border-bottom:none"><div style="position:relative;width:106px;height:142px;border-radius:53px 53px 0 0;overflow:hidden;background:#EADFC6"><image-slot id="foto-{{ pv.id }}" shape="rect" placeholder="Foto real"></image-slot></div></div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:4px">
+          <span style="align-self:flex-start;background:#D25316;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">{{ pv.cidade }}</span>
+          <div style="font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:pretty">{{ pv.nome }}</div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:#027A9A"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">near_me</span>{{ pvDist }}</div>
+        </div>
+      </div>
+      <div style="font-size:15px;line-height:1.5;text-wrap:pretty">{{ pv.desc }}</div>
+      <sc-if value="{{ pvAsleep }}">
+        <div style="display:flex;gap:10px;align-items:flex-start;background:rgba(2,73,91,.07);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">bedtime</span><span>{{ pvAsleepText }}</span></div>
+      </sc-if>
+      <sc-if value="{{ pvAwake }}">
+        <div style="display:flex;gap:10px;align-items:flex-start;background:rgba(247,178,47,.22);border:1.5px solid #F7B22F;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#D25316">wb_sunny</span><span>Acordado! Você está dentro do anel dele.</span></div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button onClick="{{ pvVer }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F">Ver história</button>
+        <sc-if value="{{ pvAsleep }}">
+          <button onClick="{{ pvTeleport }}" style="height:50px;border:2px dashed #027A9A;border-radius:16px;background:transparent;color:#027A9A;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">bolt</span>Teleportar · modo demo</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isLogin }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:0 20px 120px;display:flex;flex-direction:column;gap:16px">
+      <div style="flex:none;margin:0 -20px 4px;padding-top:44px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#FDF4E1 0%,#F9E6C0 100%)">
+        <img src="../assets/marca/recgo-logo.png" alt="RecGO" style="width:250px;height:auto;display:block">
+        <div style="padding:0 44px;font-size:16px;font-weight:700;line-height:1.4;text-align:center;text-wrap:pretty">Recife e Olinda têm muito para você descobrir.</div>
+        <img src="../assets/ilustracoes/login-cidade.png" alt="Ilustração de Olinda e Recife: casario colorido, ponte sobre o rio e a rosa dos ventos do Marco Zero" style="align-self:stretch;width:100%;height:auto;display:block;margin-top:12px">
+      </div>
+      <sc-if value="{{ sessionExpired }}"><div style="display:flex;gap:10px;align-items:flex-start;background:#FDF4E1;border:2px solid #02495B;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.45"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;flex:none">schedule</span><span>Sua sessão expirou. Entre de novo para continuar de onde parou; seus selos estão guardados.</span></div></sc-if>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:14px;font-weight:600">E-mail</label>
+        <div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:#FDF4E1;border:1.5px solid rgba(2,73,91,.2);border-radius:14px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#027A9A">mail</span><input type="email" value="{{ email }}" onChange="{{ onEmail }}" placeholder="voce@email.com" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#02495B"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:14px;font-weight:600">Senha</label>
+        <div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 14px;background:#FDF4E1;border:1.5px solid rgba(2,73,91,.2);border-radius:14px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#027A9A">lock</span><input type="{{ passType }}" value="{{ senha }}" onChange="{{ onSenha }}" placeholder="Sua senha" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#02495B"><button onClick="{{ togglePass }}" aria-label="Mostrar senha" style="width:40px;height:40px;border:none;background:transparent;color:#027A9A;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">{{ passIcon }}</span></button></div>
+      </div>
+      <sc-if value="{{ hasLoginErr }}"><div style="font-size:14px;font-weight:600;color:#B5420F;display:flex;gap:6px;align-items:center"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">error</span>{{ loginErr }}</div></sc-if>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+        
+        <button onClick="{{ doVisitor }}" style="height:54px;border:2px solid #02495B;border-radius:16px;background:transparent;color:#02495B;font:inherit;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px"><sc-if value="{{ visLoading }}"><span style="width:20px;height:20px;flex:none;border-radius:50%;border:3px solid rgba(2,73,91,.2);border-top-color:#02495B;animation:recgo-spin .8s linear infinite"></span></sc-if>{{ visitorLabel }}</button>
+      </div>
+      <div style="text-align:center;font-size:15px;font-weight:600">Ainda não tem conta? <button onClick="{{ toCadastro }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:#027A9A;cursor:pointer;text-decoration:underline">Criar conta</button></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:25;background:#F5EFE0;border-top:1px solid rgba(2,73,91,.12);padding:12px 20px 34px;box-shadow:0 -6px 18px rgba(2,40,50,.08);display:flex;flex-direction:column;gap:10px">
+      <button onClick="{{ doLogin }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F;display:flex;align-items:center;justify-content:center;gap:10px" style-active="transform:translateY(2px);box-shadow:0 1px 0 #A3400F"><sc-if value="{{ loginLoading }}"><span style="width:20px;height:20px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:recgo-spin .8s linear infinite"></span></sc-if>{{ loginLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCadastro }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:44px 20px 40px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <button onClick="{{ toLogin }}" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;border:none;background:#FDF4E1;color:#02495B;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(2,73,91,.15)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">arrow_back</span></button>
+        <img src="../assets/marca/recgo-logo.png" alt="RecGO" style="height:44px;width:auto;display:block">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+        <span style="background:#D25316;color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px">Sua primeira camada</span>
+        <div style="font-size:25px;font-weight:800;line-height:1.15;letter-spacing:-.02em;text-wrap:pretty">Toda cidade tem camadas. Qual vai ser a sua primeira?</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:14px;font-weight:600">Nome</label>
+        <div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:#FDF4E1;border:1.5px solid rgba(2,73,91,.2);border-radius:14px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#027A9A">person</span><input value="{{ nome }}" onChange="{{ onNome }}" placeholder="Como quer ser chamado" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#02495B"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:14px;font-weight:600">E-mail</label>
+        <div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:#FDF4E1;border:1.5px solid rgba(2,73,91,.2);border-radius:14px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#027A9A">mail</span><input type="email" value="{{ cEmail }}" onChange="{{ onCEmail }}" placeholder="voce@email.com" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#02495B"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:14px;font-weight:600">Senha</label>
+        <div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 14px;background:#FDF4E1;border:1.5px solid rgba(2,73,91,.2);border-radius:14px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#027A9A">lock</span><input type="{{ passType }}" value="{{ cSenha }}" onChange="{{ onCSenha }}" placeholder="Crie uma senha" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;font-size:16px;color:#02495B"><button onClick="{{ togglePass }}" aria-label="Mostrar senha" style="width:40px;height:40px;border:none;background:transparent;color:#027A9A;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">{{ passIcon }}</span></button></div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:{{ senhaHintColor }}"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">{{ senhaHintIcon }}</span>De 6 a 72 caracteres</div>
+      </div>
+      <sc-if value="{{ hasCadErr }}"><div style="font-size:14px;font-weight:600;color:#B5420F;display:flex;gap:6px;align-items:center"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">error</span>{{ cadErr }}</div></sc-if>
+      <button onClick="{{ doCadastro }}" style="margin-top:4px;height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F;display:flex;align-items:center;justify-content:center;gap:10px" style-active="transform:translateY(2px);box-shadow:0 1px 0 #A3400F"><sc-if value="{{ cadLoading }}"><span style="width:20px;height:20px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:recgo-spin .8s linear infinite"></span></sc-if>{{ cadLabel }}</button>
+      <div style="text-align:center;font-size:15px;font-weight:600">Já tem conta? <button onClick="{{ toLogin }}" style="border:none;background:none;padding:0;font:inherit;font-weight:700;color:#027A9A;cursor:pointer;text-decoration:underline">Entrar</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isMon }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto">
+      <div style="padding:40px 20px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center">
+        <button onClick="{{ toMap }}" aria-label="Voltar ao mapa" style="justify-self:start;height:44px;padding:0 8px 0 0;border:none;background:none;color:#02495B;font:inherit;font-size:21px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:2px"><span style="font-family:'Material Symbols Rounded';font-size:30px;line-height:1">chevron_left</span>Mapa</button>
+        <div style="font-size:15px;font-weight:600;color:#02495B">Detalhe do local</div>
+        <div style="justify-self:end;display:flex;margin-right:-8px"><button onClick="{{ toggleSave }}" aria-label="{{ saveLabel }}" style="width:44px;height:44px;border:none;background:none;color:#02495B;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:29px;line-height:1;font-variation-settings:{{ saveFill }}">bookmark</span></button><button onClick="{{ toggleFav }}" aria-label="Favoritar" style="width:44px;height:44px;border:none;background:none;color:#02495B;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:30px;line-height:1;font-variation-settings:{{ favFill }}">favorite</span></button></div>
+      </div>
+      <div style="position:relative;margin:0 20px;padding:12px 28px 0;background:#F3E8D2;border:1px solid #E6D6B4;border-bottom:none;border-radius:4px 4px 0 0">
+        <div style="position:absolute;left:5px;top:112px;bottom:0;width:18px;background-color:#FDF4E1;background-image:radial-gradient(circle,#F39A1E 0 2.5px,transparent 3px),linear-gradient(45deg,transparent 36%,#2456A4 36% 44%,transparent 44% 56%,#2456A4 56% 64%,transparent 64%),linear-gradient(-45deg,transparent 36%,#2456A4 36% 44%,transparent 44% 56%,#2456A4 56% 64%,transparent 64%);background-size:18px 18px;background-position:0 0;box-shadow:inset 0 0 0 1.5px #2456A4"></div>
+        <div style="position:absolute;right:5px;top:112px;bottom:0;width:18px;background-color:#FDF4E1;background-image:radial-gradient(circle,#F39A1E 0 2.5px,transparent 3px),linear-gradient(45deg,transparent 36%,#2456A4 36% 44%,transparent 44% 56%,#2456A4 56% 64%,transparent 64%),linear-gradient(-45deg,transparent 36%,#2456A4 36% 44%,transparent 44% 56%,#2456A4 56% 64%,transparent 64%);background-size:18px 18px;background-position:0 0;box-shadow:inset 0 0 0 1.5px #2456A4"></div>
+        <div style="position:relative;height:220px;border-radius:200px 200px 0 0;border:6px solid #F2B53A;border-bottom:none;background:#FDF4E1;padding:6px 6px 0">
+          <div style="position:absolute;left:-12px;top:124px;width:16px;height:9px;border-radius:2px;background:#F2B53A"></div>
+          <div style="position:absolute;right:-12px;top:124px;width:16px;height:9px;border-radius:2px;background:#F2B53A"></div>
+          <div style="position:relative;height:100%;border-radius:200px 200px 0 0;border:2px solid #F2B53A;border-bottom:none;overflow:hidden;background:#EADFC6"><image-slot id="foto-{{ cur.id }}" shape="rect" placeholder="Foto real: {{ cur.nome }}"></image-slot></div>
+        </div>
+      </div>
+      <div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <span style="background:#D25316;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">{{ cur.cidade }}</span>
+          <div style="font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.02em">{{ cur.nome }}</div>
+        </div>
+        <sc-if value="{{ monAwake }}"><div style="display:flex;gap:10px;align-items:center;background:rgba(247,178,47,.22);border:1.5px solid #F7B22F;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#D25316">wb_sunny</span><span>Oxe, você chegou! Este monumento acordou.</span></div></sc-if>
+        <sc-if value="{{ monAsleep }}"><div style="display:flex;gap:10px;align-items:center;background:rgba(2,73,91,.07);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">bedtime</span><span>{{ monAsleepText }}</span></div></sc-if>
+        <sc-if value="{{ monCollected }}"><div style="display:flex;gap:10px;align-items:center;background:#366D35;color:#FDF4E1;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.4"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">verified</span><span>Este selo já está no seu álbum.</span></div></sc-if>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+          <div style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">{{ layerLabel }}</div>
+          <div style="display:flex;gap:6px"><sc-for list="{{ layerDots }}" as="d" hint-placeholder-count="3"><div style="width:22px;height:6px;border-radius:3px;background:{{ d.bg }}"></div></sc-for></div>
+        </div>
+        <div style="background:#FDF4E1;border-radius:20px;padding:18px;font-size:15px;line-height:1.6;box-shadow:0 1px 0 rgba(2,73,91,.08);text-wrap:pretty">{{ layerText }}</div>
+                <button onClick="{{ nextLayer }}" style="height:48px;border:2px solid #02495B;border-radius:14px;background:transparent;color:#02495B;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">Próxima camada<span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">arrow_forward</span></button>
+        <sc-if value="{{ monAwake }}"><div style="border:2px dashed #027A9A;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#027A9A;letter-spacing:.04em;text-transform:uppercase"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">visibility</span>Desafio de observação</div>
+          <div style="font-size:16px;font-weight:700;line-height:1.4;text-wrap:pretty">{{ cur.desafio }}</div>
+        </div></sc-if>
+
+      </div>
+      <sc-if value="{{ isOlinda }}"><div style="position:relative;margin-top:26px;background:#F5EFE0"><img src="../assets/rodapes/rodape-olinda.png" alt="Olinda: o mar em ondas, a igreja no Alto da Sé e o casario entre as árvores" style="width:100%;height:auto;display:block"></div></sc-if>
+      <sc-if value="{{ isRecife }}"><div style="position:relative;height:150px;margin-top:26px;overflow:hidden;background:#F7F1E6"><img src="../assets/rodapes/rodape-recife.png" alt="Recife: prédios do Recife Antigo, ponte sobre o Capibaribe e a rosa dos ventos do Marco Zero" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 100%;display:block"></div></sc-if>
+      <div style="height:{{ monBarH }}px"></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:25;background:#F5EFE0;border-top:1px solid rgba(2,73,91,.12);padding:12px 20px 34px;box-shadow:0 -6px 18px rgba(2,40,50,.08);display:flex;flex-direction:column;gap:10px">
+        <button onClick="{{ concluir }}" style="height:56px;border:none;border-radius:16px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;background:{{ concluirBg }};color:{{ concluirColor }};box-shadow:{{ concluirShadow }}">{{ concluirLabel }}</button>
+        <sc-if value="{{ monQuiz }}"><button onClick="{{ monStartQuiz }}" style="height:52px;border:2px solid #02495B;border-radius:16px;background:transparent;color:#02495B;font:inherit;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;">quiz</span>Quiz bônus · +100 pontos</button></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isQr }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background-color:#0D2B33;background-image:repeating-linear-gradient(45deg,rgba(247,178,47,.08) 0 2px,transparent 2px 18px),repeating-linear-gradient(-45deg,rgba(247,178,47,.08) 0 2px,transparent 2px 18px);color:#FDF4E1;overflow-y:auto;padding:44px 20px 124px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onClick="{{ qrBack }}" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;border:none;background:rgba(253,244,225,.12);color:#FDF4E1;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">arrow_back</span></button>
+        <div style="font-size:24px;font-weight:800;letter-spacing:-.01em">Escanear QR</div>
+      </div>
+      <sc-if value="{{ noKbd }}">
+      <sc-if value="{{ camOk }}">
+      <div style="position:relative;height:230px;flex:none;border-radius:24px;overflow:hidden;background:repeating-linear-gradient(135deg,#123844 0 9px,#174350 9px 18px)">
+        <div style="position:absolute;top:12px;left:14px;font:600 12px ui-monospace,Menlo,monospace;opacity:.8">visão da câmera</div>
+        <div style="position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%)">
+          <div style="position:absolute;top:0;left:0;width:40px;height:40px;border-top:5px solid #F7B22F;border-left:5px solid #F7B22F;border-radius:14px 0 0 0"></div>
+          <div style="position:absolute;top:0;right:0;width:40px;height:40px;border-top:5px solid #F7B22F;border-right:5px solid #F7B22F;border-radius:0 14px 0 0"></div>
+          <div style="position:absolute;bottom:0;left:0;width:40px;height:40px;border-bottom:5px solid #F7B22F;border-left:5px solid #F7B22F;border-radius:0 0 0 14px"></div>
+          <div style="position:absolute;bottom:0;right:0;width:40px;height:40px;border-bottom:5px solid #F7B22F;border-right:5px solid #F7B22F;border-radius:0 0 14px 0"></div>
+          <div style="position:absolute;left:12px;right:12px;height:3px;border-radius:2px;background:#F7B22F;box-shadow:0 0 14px 3px rgba(247,178,47,.6);animation:recgo-scan 2.4s ease-in-out infinite"></div>
+        </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ camOff }}">
+        <div style="flex:none;border-radius:24px;border:2px dashed rgba(253,244,225,.55);padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+          <span style="font-family:'Material Symbols Rounded';font-size:40px;line-height:1;color:#F7B22F">no_photography</span>
+          <div style="font-size:19px;font-weight:800">Sem acesso à câmera</div>
+          <div style="font-size:14px;font-weight:600;line-height:1.5;text-wrap:pretty">Sem problema: digite abaixo o código de 8 caracteres impresso embaixo do QR, na placa do monumento.</div>
+          <button onClick="{{ enableCam }}" style="height:44px;padding:0 18px;border:2px solid #FDF4E1;border-radius:12px;background:transparent;color:#FDF4E1;font:inherit;font-size:15px;font-weight:700;cursor:pointer">Permitir câmera</button>
+        </div>
+      </sc-if>
+      <div style="display:flex;gap:10px;align-items:center;background:rgba(247,178,47,.16);border:1.5px solid #F7B22F;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#F7B22F">wb_sunny</span><span>{{ qrNotice }}</span></div>
+      <sc-if value="{{ camOk }}"><button onClick="{{ simulate }}" style="height:50px;border:2px dashed rgba(253,244,225,.6);border-radius:16px;background:transparent;color:#FDF4E1;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1">qr_code_scanner</span>Simular leitura · modo demo</button></sc-if>
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;opacity:.85"><div style="flex:1;height:1px;background:rgba(253,244,225,.25)"></div>{{ codeDivider }}<div style="flex:1;height:1px;background:rgba(253,244,225,.25)"></div></div>
+      </sc-if>
+      <div style="display:flex;align-items:center;gap:10px;height:54px;padding:0 14px;background:#FDF4E1;border-radius:14px;color:#02495B"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;color:#027A9A">password</span><input value="{{ code }}" onChange="{{ onCode }}" onFocus="{{ kbdOpen }}" placeholder="K7P2-QX9M" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#02495B"></div>
+      <sc-if value="{{ hasCodeErr }}"><div style="display:flex;gap:10px;align-items:flex-start;background:rgba(255,180,138,.14);border:1.5px solid #FFB48A;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;line-height:1.45;color:#FFE3D3"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;flex:none;color:#FFB48A">wrong_location</span><span>{{ codeErr }}</span></div></sc-if>
+      <sc-if value="{{ isKbd }}"><button onClick="{{ submitCode }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #8E360B">{{ redeemLabel }}</button></sc-if>
+      <sc-if value="{{ qrAlready }}"><div style="background:#366D35;color:#FDF4E1;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center;font-size:16px;font-weight:800"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;">verified</span>Você já tem este selo</div><div style="font-size:14px;font-weight:600;line-height:1.45;text-wrap:pretty">O selo de {{ cur.nome }} já está no seu álbum. Cada monumento conta pontos uma vez só.</div><button onClick="{{ toAlbum }}" style="height:46px;border:none;border-radius:12px;background:#FDF4E1;color:#366D35;font:inherit;font-size:15px;font-weight:800;cursor:pointer">Ver no álbum</button></div></sc-if>
+      
+      <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;opacity:.9"><span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1.2">shield_lock</span><span>Sua posição só é usada para confirmar que você está no local, e não fica guardada.</span></div>
+    </div>
+    <sc-if value="{{ noKbd }}"><div style="position:absolute;left:0;right:0;bottom:0;z-index:25;background:#0D2B33;border-top:1px solid rgba(253,244,225,.14);padding:12px 20px 34px;box-shadow:0 -6px 18px rgba(2,40,50,.3);display:flex;flex-direction:column;gap:10px">
+      <button onClick="{{ submitCode }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #8E360B">{{ redeemLabel }}</button>
+    </div></sc-if>
+    <sc-if value="{{ isKbd }}">
+      <div style="position:absolute;left:0;right:0;bottom:0;z-index:26;background:#E3E6EA;padding:6px 4px 30px;display:flex;flex-direction:column;gap:8px;color:#202124">
+        <div style="height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:14px;font-weight:600;color:#5F6368"><span>Teclado do Android</span><button onClick="{{ kbdClose }}" aria-label="Fechar teclado" style="width:44px;height:34px;border:none;background:none;color:#5F6368;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">keyboard_hide</span></button></div>
+        <sc-for list="{{ kbRows }}" as="row" hint-placeholder-count="4"><div style="display:flex;gap:5px;justify-content:center;padding:0 {{ row.pad }}px"><sc-for list="{{ row.keys }}" as="k" hint-placeholder-count="10"><div style="flex:1;max-width:32px;height:40px;border-radius:6px;background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">{{ k }}</div></sc-for></div></sc-for>
+        <div style="display:flex;gap:5px;padding:0 3px"><div style="width:52px;height:40px;border-radius:6px;background:#C8CDD3;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">?123</div><div style="flex:1;height:40px;border-radius:6px;background:#FFFFFF;box-shadow:0 1px 0 rgba(0,0,0,.18)"></div><button onClick="{{ kbdClose }}" aria-label="Concluir" style="width:56px;height:40px;border:none;border-radius:20px;background:#027A9A;color:#FFFFFF;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">check</span></button></div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isRec }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:48px 20px 190px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+      <span style="background:#D25316;color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px">Selo resgatado</span>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:30px;font-weight:800;letter-spacing:-.02em;color:#D25316">Cabra da peste!</div>
+        <div style="font-size:15px;font-weight:600">O selo do {{ rwNome }} é seu.</div>
+      </div>
+      <div style="position:relative;width:310px;height:220px;flex:none;display:flex;align-items:center;justify-content:center">
+        <div style="position:absolute;left:0;right:0;top:50%;height:120px;margin-top:-60px;border-radius:50%;border:6px solid transparent;border-top-color:#F9A81E;transform:rotate(-14deg)"></div>
+        <div style="position:relative;z-index:1;width:164px;height:164px;border-radius:18px;padding:17px;background-color:{{ rwCor }};background-image:radial-gradient(circle at 0 0,#FDF4E1 0 15px,transparent 16px),radial-gradient(circle at 100% 0,#FDF4E1 0 15px,transparent 16px),radial-gradient(circle at 0 100%,#FDF4E1 0 15px,transparent 16px),radial-gradient(circle at 100% 100%,#FDF4E1 0 15px,transparent 16px);box-shadow:0 0 0 4px #FDF4E1,0 12px 28px rgba(2,73,91,.28)"><div style="width:100%;height:100%;border-radius:9px;background:repeating-linear-gradient(135deg,#EADFC6 0 7px,#F6EEDC 7px 14px);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font:600 12px/1.3 ui-monospace,Menlo,monospace;color:#02495B">selo: {{ rwNome }}</div></div>
+        <div style="position:absolute;z-index:2;left:0;right:0;top:50%;height:120px;margin-top:-60px;border-radius:50%;border:6px solid transparent;border-bottom-color:#F7860C;transform:rotate(-14deg);pointer-events:none"></div>
+      </div>
+      <div style="background:#D25316;color:#fff;font-size:18px;font-weight:800;padding:8px 18px;border-radius:999px;box-shadow:0 3px 0 #A3400F">+150 pontos</div>
+      <div style="width:100%;background:#FDF4E1;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600">Total</span><span style="font-size:20px;font-weight:800">{{ ptsFull }}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:800">{{ lvLabel }}</span><sc-if value="{{ recLeveled }}"><span style="background:#366D35;color:#FDF4E1;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">Subiu de nível!</span></sc-if></div>
+        <div style="height:10px;border-radius:5px;background:rgba(2,73,91,.12);overflow:hidden"><div style="height:100%;border-radius:5px;background:#F7B22F;width:{{ lvProg }}%"></div></div>
+        <div style="font-size:13px;font-weight:600">{{ toNextLabel }}</div>
+      </div>
+      <sc-for list="{{ recMissions }}" as="rm" hint-placeholder-count="0">
+        <div style="width:100%;background:#366D35;color:#FDF4E1;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left">
+          <span style="font-family:'Material Symbols Rounded';font-size:30px;line-height:1;font-variation-settings:'FILL' 1">flag</span>
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:800">Missão concluída!</span><span style="font-size:14px;font-weight:600">{{ rm.nome }}</span></div>
+          <span style="font-size:15px;font-weight:800;color:#F7B22F">+200</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;z-index:25;background:#F5EFE0;border-top:1px solid rgba(2,73,91,.12);padding:12px 20px 34px;box-shadow:0 -6px 18px rgba(2,40,50,.08);display:flex;flex-direction:column;gap:10px">
+        <sc-if value="{{ hasQuiz }}"><button onClick="{{ startQuiz }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">quiz</span>Quiz bônus · +100 pontos</button></sc-if>
+        <button onClick="{{ toMap }}" style="height:54px;border:2px solid #02495B;border-radius:16px;background:transparent;color:#02495B;font:inherit;font-size:17px;font-weight:700;cursor:pointer">Voltar ao mapa</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isQuiz }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:44px 20px 190px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <button onClick="{{ toMap }}" aria-label="Fechar quiz" style="width:44px;height:44px;border-radius:50%;border:none;background:#FDF4E1;color:#02495B;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(2,73,91,.15)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">close</span></button>
+        <span style="background:#F7B22F;color:#02495B;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px">Acerte 2 de 3: +100 pts</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+        <span style="background:#D25316;color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px">Quiz bônus · {{ cur.nome }}</span>
+        <div style="font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.02em;text-wrap:pretty">Mostre que você conhece este lugar</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px"><sc-for list="{{ quizDots }}" as="d" hint-placeholder-count="3"><div style="width:28px;height:6px;border-radius:3px;background:{{ d.bg }}"></div></sc-for></div>
+        <span style="font-size:13px;font-weight:700">{{ qNumLabel }}</span>
+      </div>
+      <sc-if value="{{ qPlaying }}">
+        <div style="font-size:19px;font-weight:800;line-height:1.3;text-wrap:pretty">{{ qText }}</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ qOpts }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.onClick }}" style="min-height:56px;padding:10px 14px;border-radius:16px;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .2s,opacity .2s;opacity:{{ o.op }};background:{{ o.bg }};color:{{ o.color }};border:2px solid {{ o.border }}"><span style="flex:none;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">{{ o.letter }}</span><span style="flex:1">{{ o.label }}</span><sc-if value="{{ o.checking }}"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;animation:recgo-spin .9s linear infinite">progress_activity</span></sc-if><sc-if value="{{ o.idle }}"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;">{{ o.icon }}</span></sc-if></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ qChecking }}"><div style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700"><span style="font-family:'Material Symbols Rounded';font-size:20px;line-height:1;">cloud_sync</span>Conferindo sua resposta…</div></sc-if>
+        <sc-if value="{{ qFbWrong }}"><div style="display:flex;gap:10px;align-items:center;background:#F8E3D6;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700;color:#8E360B"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">sentiment_neutral</span>Visse? Quase. Tenta de novo.</div></sc-if>
+        <sc-if value="{{ qFbOk }}"><div style="display:flex;gap:10px;align-items:center;background:#366D35;color:#FDF4E1;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:700"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">check_circle</span>{{ qFbOkText }}</div></sc-if>
+      </sc-if>
+      <sc-if value="{{ qFinished }}">
+        <div style="background:#FDF4E1;border-radius:22px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+          <div style="font-size:22px;font-weight:800">{{ qScoreLabel }}</div>
+          <sc-if value="{{ qAwarded }}"><div style="background:#366D35;color:#FDF4E1;font-size:18px;font-weight:800;padding:8px 18px;border-radius:999px">+100 pontos</div><div style="font-size:15px;font-weight:600">Tu conhece mesmo este lugar.</div></sc-if>
+          <sc-if value="{{ qNotAwarded }}"><div style="font-size:15px;font-weight:600;line-height:1.5;text-wrap:pretty">Faltou pouco. As camadas do monumento guardam as respostas, e você pode tentar quantas vezes quiser.</div></sc-if>
+        </div>
+        <sc-if value="{{ qNotAwarded }}"><button onClick="{{ retryQuiz }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F;display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1;">replay</span>Tentar de novo</button><button onClick="{{ toMap }}" style="height:54px;border:2px solid #02495B;border-radius:16px;background:transparent;color:#02495B;font:inherit;font-size:17px;font-weight:700;cursor:pointer">Voltar ao mapa</button></sc-if>
+      </sc-if>
+    </div>
+    <sc-if value="{{ qBar }}"><div style="position:absolute;left:0;right:0;bottom:0;z-index:25;background:#F5EFE0;border-top:1px solid rgba(2,73,91,.12);padding:12px 20px 34px;box-shadow:0 -6px 18px rgba(2,40,50,.08);display:flex;flex-direction:column;gap:10px">
+        <sc-if value="{{ qNextBar }}"><button onClick="{{ nextQ }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F">{{ nextLabel }}</button></sc-if>
+        <sc-if value="{{ qAwarded }}"><button onClick="{{ toMap }}" style="height:56px;border:none;border-radius:16px;background:#D25316;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #A3400F">Voltar ao mapa</button></sc-if>
+
+    </div></sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isAlbum }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:44px 20px 100px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;flex:none;border-radius:50%;background:linear-gradient(160deg,#F9B526,#F7860C);display:flex;align-items:center;justify-content:center"><div style="width:21px;height:21px;border-radius:50%;background:#F5EFE0;display:flex;align-items:center;justify-content:center"><div style="width:6px;height:17px;background:#02495B;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:rotate(40deg)"></div></div></div>
+        <div style="font-size:26px;font-weight:800;letter-spacing:-.02em">Álbum</div>
+        <span style="margin-left:auto;background:#02495B;color:#FDF4E1;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px">{{ albumCount }}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px">
+        <sc-for list="{{ albumItems }}" as="a" hint-placeholder-count="9">
+          <button onClick="{{ a.onClick }}" style="border:none;background:none;padding:0;font:inherit;color:#02495B;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center">
+            <div style="width:96px;height:96px;border-radius:14px;padding:11px;background-color:{{ a.tile }};background-image:{{ a.corners }};box-shadow:{{ a.shadow }}">
+              <div style="width:100%;height:100%;border-radius:7px;display:flex;align-items:center;justify-content:center;background:{{ a.bg }}">
+                <sc-if value="{{ a.collected }}"><span style="font:600 12px ui-monospace,Menlo,monospace">selo</span></sc-if>
+                <sc-if value="{{ a.locked }}"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;color:#7C8486">lock</span></sc-if>
+              </div>
+            </div>
+            <span style="font-size:13px;font-weight:700;line-height:1.25;color:{{ a.color }}">{{ a.nome }}</span>
+            <span style="font-size:12px;font-weight:600;margin-top:-4px;color:{{ a.color }}">{{ a.cidade }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <sc-if value="{{ albumOpen }}">
+      <div onClick="{{ closeAlbum }}" style="position:absolute;inset:0;z-index:45;background:rgba(2,40,50,.55);display:flex;align-items:center;justify-content:center;padding:24px">
+        <div style="width:100%;background:#F5EFE0;border-radius:26px;padding:28px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;animation:recgo-pop .35s ease-out">
+          <div style="width:184px;height:184px;margin:6px 0;border-radius:20px;padding:19px;background-color:{{ am.tile }};background-image:{{ am.corners }};box-shadow:{{ am.shadow }}"><div style="width:100%;height:100%;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px;font:600 12px/1.3 ui-monospace,Menlo,monospace;background:{{ am.bg }};color:{{ am.color }}">{{ am.label }}</div></div>
+          <div style="font-size:22px;font-weight:800">{{ am.nome }}</div>
+          <div style="font-size:14px;font-weight:600;line-height:1.45;text-wrap:pretty">{{ am.status }}</div>
+          <button style="margin-top:6px;width:100%;height:50px;border:2px solid #02495B;border-radius:14px;background:transparent;color:#02495B;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Fechar</button>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isMissoes }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:44px 20px 100px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;flex:none;border-radius:50%;background:linear-gradient(160deg,#F9B526,#F7860C);display:flex;align-items:center;justify-content:center"><div style="width:21px;height:21px;border-radius:50%;background:#F5EFE0;display:flex;align-items:center;justify-content:center"><div style="width:6px;height:17px;background:#02495B;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:rotate(40deg)"></div></div></div>
+        <div style="font-size:26px;font-weight:800;letter-spacing:-.02em">Missões</div>
+      </div>
+      <div style="font-size:15px;line-height:1.5;margin-top:-6px;text-wrap:pretty">Duas cidades, três caminhos. Cada missão concluída vale +200 pontos.</div>
+      <sc-for list="{{ missions }}" as="ms" hint-placeholder-count="3">
+        <div style="background:#FDF4E1;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 0 rgba(2,73,91,.08)">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:800">{{ ms.nome }}</span><span style="font-size:14px;font-weight:600;line-height:1.4">{{ ms.desc }}</span></div>
+            <span style="flex:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:{{ ms.chipBg }};color:{{ ms.chipColor }}">{{ ms.chip }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:10px;border-radius:5px;background:rgba(2,73,91,.12);overflow:hidden"><div style="height:100%;border-radius:5px;background:{{ ms.barColor }};width:{{ ms.prog }}%"></div></div><span style="font-size:13px;font-weight:700">{{ ms.progLabel }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{ ms.mons }}" as="mm" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><div style="width:20px;height:26px;flex:none;border-radius:10px 10px 2px 2px;background:{{ mm.door }};box-shadow:inset 0 0 0 2px {{ mm.doorLine }};display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px"><span style="font-family:'Material Symbols Rounded';font-size:15px;line-height:1;color:#FDF4E1">{{ mm.icon }}</span></div>{{ mm.nome }}<span style="margin-left:auto;font-size:12px;font-weight:700;opacity:.8">{{ mm.cidade }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPerfil }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:0 20px 100px;display:flex;flex-direction:column;gap:16px">
+      <div style="flex:none;margin:0 -20px;padding-top:46px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:linear-gradient(180deg,#FDF4E1 0%,#F9E6C0 100%)">
+        <div style="width:88px;height:106px;border-radius:44px 44px 10px 10px;background:#D25316;color:#FDF4E1;display:flex;align-items:center;justify-content:center;padding-top:8px;font-size:32px;font-weight:800;box-shadow:0 0 0 4px #FDF4E1,0 0 0 7px #F7B22F">{{ initials }}</div>
+        <div style="font-size:24px;font-weight:800;letter-spacing:-.01em">{{ userName }}</div>
+        <div style="display:flex;gap:8px"><span style="background:#F7B22F;color:#02495B;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px">{{ lvLabel }}</span><span style="background:#02495B;color:#FDF4E1;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px">{{ ptsFull }}</span></div>
+        <div style="align-self:stretch;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-top:14px">
+          <sc-for list="{{ casario }}" as="f" hint-placeholder-count="8">
+            <div style="flex:none;width:{{ f.w }}px;display:flex;flex-direction:column;align-items:center">
+              <div style="width:{{ f.roofW }}%;height:{{ f.roofH }}px;background:{{ f.roofBg }};clip-path:{{ f.clip }};border-radius:{{ f.roofR }}"></div>
+              <div style="align-self:stretch;height:{{ f.h }}px;background:{{ f.bg }};border-top:4px solid #FDF4E1;box-shadow:inset 4px 0 0 rgba(253,244,225,.4),inset -4px 0 0 rgba(253,244,225,.4);padding:9px 9px 0;display:flex;flex-direction:column;justify-content:space-between">
+                <div style="display:flex;gap:6px"><sc-for list="{{ f.top }}" as="x" hint-placeholder-count="2"><div style="flex:1;height:18px;border-radius:7px 7px 1px 1px;background:#02495B;box-shadow:0 0 0 2px #FDF4E1"></div></sc-for></div>
+                <div style="display:flex;gap:6px;align-items:flex-end"><sc-for list="{{ f.bot }}" as="x" hint-placeholder-count="2"><div style="flex:1;height:{{ x.h }}px;border-radius:9px 9px 0 0;background:{{ x.c }};box-shadow:0 0 0 2px #FDF4E1"></div></sc-for></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="align-self:stretch;height:12px;margin-top:-10px;background:repeating-linear-gradient(90deg,#02495B 0 14px,#033E4D 14px 16px)"></div>
+      </div>
+      <div style="background:#FDF4E1;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px">
+        <div style="height:10px;border-radius:5px;background:rgba(2,73,91,.12);overflow:hidden"><div style="height:100%;border-radius:5px;background:#F7B22F;width:{{ lvProg }}%"></div></div>
+        <div style="font-size:13px;font-weight:600">{{ toNextLabel }}</div>
+      </div>
+      <sc-if value="{{ profVisse }}">
+        <div style="background:#02495B;color:#FDF4E1;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 12 L2 12 A10 10 0 0 1 4.93 4.93 Z" style="fill:#E2272E"></path><path d="M12 12 L4.93 4.93 A10 10 0 0 1 12 2 Z" style="fill:#F7B22F"></path><path d="M12 12 L12 2 A10 10 0 0 1 19.07 4.93 Z" style="fill:#2E9E4F"></path><path d="M12 12 L19.07 4.93 A10 10 0 0 1 22 12 Z" style="fill:#1D5FB8"></path><rect x="11.2" y="12" width="1.6" height="9" rx="0.8" style="fill:#FDF4E1"></rect></svg><span style="font-size:17px;font-weight:800">Visse?</span><span style="margin-left:auto;font-size:12px;font-weight:700;opacity:.85">{{ profVisseLabel }}</span></div>
+          <div style="font-size:15px;line-height:1.55;text-wrap:pretty">{{ profVisseText }}</div>
+          <button onClick="{{ profVisseOpen }}" style="align-self:flex-start;border:none;background:none;padding:0;font:inherit;font-size:15px;font-weight:700;color:#F7B22F;cursor:pointer;display:flex;align-items:center;gap:4px">Reler a história<span style="font-family:'Material Symbols Rounded';font-size:18px;line-height:1">arrow_forward</span></button>
+        </div>
+      </sc-if>
+      <div style="background:#FDF4E1;border-radius:20px;overflow:hidden;display:flex;flex-direction:column">
+        <button onClick="{{ toDiario }}" style="display:flex;align-items:center;gap:12px;padding:0 16px;height:58px;border:none;background:none;font:inherit;font-size:16px;font-weight:700;color:#02495B;cursor:pointer;text-align:left;border-bottom:1px solid rgba(2,73,91,.1)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:#027A9A">auto_stories</span><span style="flex:1">Diário de exploração</span><span style="font-size:13px;font-weight:700;opacity:.8">{{ savedCount }}</span><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">chevron_right</span></button>
+        <button onClick="{{ toFavs }}" style="display:flex;align-items:center;gap:12px;padding:0 16px;height:58px;border:none;background:none;font:inherit;font-size:16px;font-weight:700;color:#02495B;cursor:pointer;text-align:left;border-bottom:1px solid rgba(2,73,91,.1)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:#027A9A">favorite</span><span style="flex:1">Favoritos</span><span style="font-size:13px;font-weight:700;opacity:.8">{{ favCount }}</span><span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">chevron_right</span></button>
+        <button onClick="{{ logout }}" style="display:flex;align-items:center;gap:12px;padding:0 16px;height:58px;border:none;background:none;font:inherit;font-size:16px;font-weight:700;color:#B5420F;cursor:pointer;text-align:left"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">logout</span><span style="flex:1">Sair</span></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDiario }}">
+    <div class="rg-scroll" style="position:absolute;inset:0;z-index:20;background:#F5EFE0;overflow-y:auto;padding:44px 20px 36px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onClick="{{ toPerfil }}" aria-label="Voltar" style="width:44px;height:44px;border-radius:50%;border:none;background:#FDF4E1;color:#02495B;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(2,73,91,.15)"><span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1">arrow_back</span></button>
+        <div style="font-size:24px;font-weight:800;letter-spacing:-.02em">Diário de exploração</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(2,73,91,.08);padding:4px;border-radius:14px">
+        <sc-for list="{{ diarioTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="height:40px;border:none;border-radius:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:{{ t.bg }};color:{{ t.color }};box-shadow:{{ t.shadow }}">{{ t.label }}</button></sc-for>
+      </div>
+      <sc-if value="{{ tabHist }}">
+        <sc-for list="{{ savedList }}" as="h" hint-placeholder-count="2">
+          <button onClick="{{ h.onClick }}" style="border:none;font:inherit;color:#02495B;text-align:left;cursor:pointer;background:#FDF4E1;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span style="font-size:16px;font-weight:800">{{ h.nome }}</span><span style="font-size:12px;font-weight:700;opacity:.8">{{ h.label }}</span></div>
+            <span style="font-size:15px;line-height:1.5">{{ h.text }}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{ savedEmpty }}"><div style="font-size:15px;line-height:1.5;padding:24px 8px;text-align:center">Nenhuma história salva ainda. Toque em “Salvar história” num monumento.</div></sc-if>
+      </sc-if>
+      <sc-if value="{{ tabFav }}">
+        <sc-for list="{{ favList }}" as="f" hint-placeholder-count="1">
+          <button onClick="{{ f.onClick }}" style="border:none;font:inherit;color:#02495B;text-align:left;cursor:pointer;background:#FDF4E1;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;min-height:60px">
+            <span style="font-family:'Material Symbols Rounded';font-size:24px;line-height:1;color:#D25316;font-variation-settings:'FILL' 1">favorite</span>
+            <span style="flex:1;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:800">{{ f.nome }}</span><span style="font-size:13px;font-weight:600">{{ f.cidade }}</span></span>
+            <span style="font-family:'Material Symbols Rounded';font-size:22px;line-height:1">chevron_right</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{ favEmpty }}"><div style="font-size:15px;line-height:1.5;padding:24px 8px;text-align:center">Nenhum favorito ainda. Toque no coração de um monumento.</div></sc-if>
+      </sc-if>
+      <sc-if value="{{ tabConq }}">
+        <sc-for list="{{ conquistas }}" as="c" hint-placeholder-count="3">
+          <div style="background:#FDF4E1;border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;min-height:60px">
+            <span style="width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:'Material Symbols Rounded';font-size:22px;line-height:1;background:{{ c.bg }};color:{{ c.fg }}">{{ c.icon }}</span>
+            <span style="flex:1;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:800">{{ c.title }}</span><span style="font-size:13px;font-weight:600">{{ c.sub }}</span></span>
+          </div>
+        </sc-for>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showTabs }}">
+    <div style="position:absolute;left:0;right:0;bottom:0;height:80px;z-index:40;background:#FDF4E1;border-top:1px solid rgba(2,73,91,.12);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 8px 24px">
+      <sc-for list="{{ tabItems }}" as="t" hint-placeholder-count="4">
+        <button onClick="{{ t.onClick }}" style="border:none;background:none;padding:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;color:{{ t.color }}"><span style="width:50px;height:30px;border-radius:15px 15px 4px 4px;display:flex;align-items:center;justify-content:center;background:{{ t.arch }}"><span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;font-variation-settings:{{ t.fill }}">{{ t.icon }}</span></span><span style="font-size:12px;font-weight:700">{{ t.label }}</span></button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWaking }}">
+    <div style="position:absolute;inset:0;z-index:66;background:#F5EFE0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 36px;text-align:center">
+      <img src="../assets/marca/recgo-logo.png" alt="RecGO" style="width:220px;height:auto;display:block">
+      <div style="width:56px;height:56px;border-radius:50%;border:5px solid rgba(2,73,91,.15);border-top-color:#D25316;animation:recgo-spin 1s linear infinite"></div>
+      <div style="font-size:21px;font-weight:800">Acordando o servidor…</div>
+      <div style="font-size:15px;font-weight:600;line-height:1.5;text-wrap:pretty">Na primeira vez do dia isso pode levar até 1 minuto. Não precisa fechar o app.</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ isOffline }}">
+    <div style="position:absolute;top:40px;left:20px;right:20px;z-index:68;background:#02495B;color:#FDF4E1;border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(2,40,50,.35)">
+      <span style="font-family:'Material Symbols Rounded';font-size:26px;line-height:1;flex:none">cloud_off</span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:800">Sem conexão</span><span style="font-size:13px;font-weight:600;line-height:1.4">O RecGO precisa de internet. Confira o Wi-Fi ou os dados móveis.</span></div>
+      <button onClick="{{ retryConn }}" style="flex:none;height:44px;padding:0 12px;border:none;border-radius:12px;background:#FDF4E1;color:#02495B;font:inherit;font-size:14px;font-weight:800;cursor:pointer">{{ retryLabel }}</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasToast }}">
+    <div style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:65;background:#02495B;color:#FDF4E1;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 18px rgba(2,40,50,.3);animation:recgo-fade .25s ease-out">{{ toast }}</div>
+  </sc-if>
+
+  <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:96px;height:4px;border-radius:2px;z-index:70;pointer-events:none;opacity:.6;background:{{ homeBar }}"></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;cadastro&quot;,&quot;mapa&quot;,&quot;previa&quot;,&quot;monRecife&quot;,&quot;monOlinda&quot;,&quot;qr&quot;,&quot;recompensa&quot;,&quot;quiz&quot;,&quot;album&quot;,&quot;missoes&quot;,&quot;perfil&quot;,&quot;diario&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Demo&quot;},&quot;awakeAtStart&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Demo&quot;},&quot;showGuide&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Demo&quot;}}">
+const M=[
+{id:'marco-zero',nome:'Marco Zero',cidade:'Recife',lat:-8.06306,lng:-34.87111,desc:'Todas as distâncias de Pernambuco começam aqui. E o que fica lá na frente, no mar?',camadas:['Olhe para o mar: aquela linha de pedra que segura as ondas é o arrecife. Foi ele que deu nome à cidade e protegeu o porto por séculos.','Daqui se medem as estradas do estado. A praça se chama Rio Branco, em homenagem ao barão, mas quase ninguém a chama assim.','Do outro lado da água, sobre o próprio arrecife, fica o Parque das Esculturas. Dá para chegar de barco em poucos minutos.'],desafio:'Conte quantos barcos estão parados entre a praça e o arrecife.'},
+{id:'rua-bom-jesus',nome:'Rua do Bom Jesus',cidade:'Recife',lat:-8.0618,lng:-34.87135,desc:'Já teve outro nome e ouviu outras línguas. Por que essa rua muda tanto?',camadas:['No tempo dos holandeses, ela se chamava Rua dos Judeus e era o coração do comércio do porto.','Os sobrados coloridos são estreitos na frente e compridos para dentro. Embaixo, a loja; em cima, a casa.','Aos domingos a rua fecha para os carros e vira feira, com artesanato, música e comida.'],desafio:'Conte quantas cores diferentes de fachada existem entre uma esquina e outra.'},
+{id:'torre-malakoff',nome:'Torre Malakoff',cidade:'Recife',lat:-8.06058,lng:-34.87064,desc:'Uma torre no Recife com nome de batalha do outro lado do mundo. Por quê?',camadas:['Foi erguida na década de 1850 como portão do Arsenal da Marinha, com um observatório lá no alto.','O nome veio do povo: lembrava a fortaleza de Malakoff, da Guerra da Crimeia, que estava em todos os jornais da época.','Hoje é centro cultural, e o terraço ainda serve para olhar o céu e o porto.'],desafio:'Olhe o topo da torre: o que existe lá que não existe em nenhum prédio vizinho?'},
+{id:'praca-arsenal',nome:'Praça do Arsenal',cidade:'Recife',lat:-8.06125,lng:-34.8703,desc:'Uma praça que já foi quintal da Marinha. O que se guardava aqui?',camadas:['O nome vem do Arsenal da Marinha, que funcionou nesta parte do porto.','A Torre Malakoff, logo ao lado, era a entrada do arsenal.','Hoje a praça recebe feiras e shows, cercada por prédios antigos restaurados.'],desafio:'Da praça, encontre a Torre Malakoff sem olhar o mapa.'},
+{id:'forte-do-brum',nome:'Forte do Brum',cidade:'Recife',lat:-8.0529,lng:-34.8725,desc:'Quem vigiava o porto, e de quem ele tinha medo?',camadas:['As obras começaram em 1629, para defender o porto do Recife de uma invasão que estava para chegar.','Os holandeses tomaram a cidade no ano seguinte e reforçaram o forte. Ele trocou de dono mais de uma vez.','Hoje funciona ali um museu militar, com canhões apontando para onde antes chegavam os navios.'],desafio:'Ache um canhão e descubra para que lado ele aponta.'},
+{id:'ponte-nassau',nome:'Ponte Maurício de Nassau',cidade:'Recife',lat:-8.0642,lng:-34.8742,desc:'Contam que, na inauguração desta ponte, um boi voou. Você acredita?',camadas:['Aqui nasceu a primeira grande ponte do Brasil, nos anos 1640, no governo de Maurício de Nassau.','Para atrair gente e cobrar a passagem, Nassau prometeu um boi voador. O boi era de couro, recheado de palha e puxado por cordas.','A ponte de hoje é bem mais nova: foi refeita em ferro no começo do século 20.'],desafio:'Fique no meio da ponte e conte quantas outras pontes você consegue ver.'},
+{id:'teatro-santa-isabel',nome:'Teatro de Santa Isabel',cidade:'Recife',lat:-8.0647,lng:-34.8787,desc:'Um teatro onde se discutiu muito mais do que peças. O que se ouviu aqui?',camadas:['Inaugurado em 1850, foi desenhado pelo engenheiro francês Louis Vauthier.','Joaquim Nabuco discursou aqui pela abolição. Depois diria que, naquele palco, a causa foi ganha.','Depois de um incêndio no século 19, foi reconstruído e reaberto.'],desafio:'Conte as colunas da fachada.'},
+{id:'alto-da-se',nome:'Alto da Sé',cidade:'Olinda',lat:-8.0133,lng:-34.8544,desc:'Daqui se vê o Recife inteiro. Mas quem veio primeiro?',camadas:['Olinda foi fundada nos anos 1530 por Duarte Coelho. Conta a lenda que o nome veio de um grito: “Ó, linda situação para uma vila!”','É o ponto mais alto da cidade. No horizonte, os prédios do Recife aparecem atrás do verde dos coqueiros.','No fim da tarde, o largo se enche de barracas de tapioca e de gente esperando o pôr do sol.'],desafio:'Encontre os prédios do Recife no horizonte. Quantos quilômetros você acha que separam as duas cidades?'},
+{id:'mercado-ribeira',nome:'Mercado da Ribeira',cidade:'Olinda',lat:-8.0142,lng:-34.8556,desc:'Já se vendeu de tudo aqui. E hoje, o que se compra?',camadas:['O prédio vem do século 18 e foi mercado por muito tempo, no caminho entre o porto e a parte alta.','Hoje as lojinhas vendem arte e artesanato feitos na própria cidade.','Fica a poucos passos do Alto da Sé: é parada certa de quem sobe ou desce a ladeira.'],desafio:'Encontre uma peça feita de barro e outra feita de madeira.'},
+{id:'farol-olinda',nome:'Farol de Olinda',cidade:'Olinda',lat:-8.0176,lng:-34.8487,desc:'Ele pisca toda noite. Para quem?',camadas:['O farol avisa os navios que se aproximam da costa e da entrada do porto do Recife.','A torre fica no meio de um bairro de casas, longe da areia, e mesmo assim é vista do mar.','Do alto das ladeiras, dá para ver o farol e o mar na mesma linha.'],desafio:'Descubra de que cores são as faixas da torre.'},
+{id:'museu-regional',nome:'Museu Regional de Olinda',cidade:'Olinda',lat:-8.0156,lng:-34.8525,desc:'Um sobrado que guarda o jeito de morar de outros séculos.',camadas:['O museu ocupa um casarão do século 18, de paredes grossas e janelas de madeira.','Lá dentro, móveis e objetos contam como se vivia numa casa rica da vila.','Repare no piso e no teto: muita coisa ali é original.'],desafio:'Conte quantas janelas o casarão tem na fachada.'},
+{id:'sobrado-mourisco',nome:'Sobrado Mourisco',cidade:'Olinda',lat:-8.0125,lng:-34.853,desc:'Janelas que deixam ver sem ser visto. Quem estava lá dentro?',camadas:['As varandas são fechadas por treliças de madeira, os muxarabis, uma herança árabe que chegou pela Península Ibérica.','Por trás delas, dava para olhar a rua sem ser visto e ainda deixar o vento passar.','É um dos poucos sobrados com muxarabi que restam no Brasil.'],desafio:'Olhe a treliça de perto: os furinhos formam losangos ou quadrados?'},
+{id:'eufrasio-barbosa',nome:'Mercado Eufrásio Barbosa',cidade:'Olinda',lat:-8.0115,lng:-34.8587,desc:'Um armazém à beira do rio que trocou mercadorias por cultura.',camadas:['Fica no Varadouro, onde os barcos subiam o rio para carregar e descarregar.','O prédio já guardou mercadorias do porto. Hoje recebe feiras, shows e exposições.','É a porta de entrada de quem chega a Olinda pela avenida, vindo do Recife.'],desafio:'Encontre o rio ao lado do mercado.'},
+{id:'rua-amparo',nome:'Rua do Amparo',cidade:'Olinda',lat:-8.0128,lng:-34.8515,desc:'Portas abertas, tinta fresca. Quem trabalha nessa ladeira?',camadas:['Uma das ruas mais antigas de Olinda, cheia de casas coloridas que viraram ateliês.','Muitos artistas moram e trabalham no mesmo lugar: a sala da frente vira galeria.','A rua sobe em direção ao alto, e cada portão aberto é um convite para entrar e conversar.'],desafio:'Encontre um ateliê de porta aberta e veja o que está sendo feito.'}
+];
+const COR={'marco-zero':'#3E86B5','rua-bom-jesus':'#E07A5F','torre-malakoff':'#F2B53A','praca-arsenal':'#4E9A72','forte-do-brum':'#C46A9C','ponte-nassau':'#3E86B5','teatro-santa-isabel':'#4E9A72','alto-da-se':'#F2B53A','mercado-ribeira':'#C46A9C','farol-olinda':'#3E86B5','museu-regional':'#E07A5F','sobrado-mourisco':'#4E9A72','eufrasio-barbosa':'#F2B53A','rua-amparo':'#C46A9C'};
+M.forEach(m=>{m.cor=COR[m.id];});
+const CORNERS=r=>['0 0','100% 0','0 100%','100% 100%'].map(p=>'radial-gradient(circle at '+p+',#FDF4E1 0 '+r+'px,transparent '+(r+1)+'px)').join(',');
+const ROOF={tri:()=>({roofW:108,roofH:18,roofBg:'#B9542B',clip:'polygon(0 100%,50% 0,100% 100%)',roofR:'0'}),arc:bg=>({roofW:56,roofH:16,roofBg:bg,clip:'none',roofR:'40px 40px 0 0'}),flat:()=>({roofW:100,roofH:0,roofBg:'transparent',clip:'none',roofR:'0'}),step:bg=>({roofW:44,roofH:12,roofBg:bg,clip:'polygon(0 100%,0 40%,28% 40%,28% 0,72% 0,72% 40%,100% 40%,100% 100%)',roofR:'0'})};
+const fac=(w,h,bg,roof,top,bot)=>({w,h,bg,...ROOF[roof](bg),top:Array(top).fill(0),bot:bot.map(k=>({h:k==='d'?34:22,c:k==='d'?'#8E360B':'#02495B'}))});
+const CASARIO=[fac(50,78,'#4E9A72','tri',2,['w','d']),fac(62,98,'#F2B53A','arc',3,['w','d','w']),fac(46,74,'#E07A5F','flat',2,['d','w']),fac(58,90,'#3E86B5','step',2,['w','d']),fac(52,80,'#C46A9C','tri',2,['d','w']),fac(60,94,'#EBD3A0','arc',3,['w','d','w']),fac(48,76,'#E07A5F','flat',2,['w','d']),fac(56,86,'#F2B53A','step',2,['d','w'])];
+const MISSOES=[
+{id:'m1',nome:'Guardião do Alto da Sé',desc:'Olinda',ids:['marco-zero','alto-da-se']},
+{id:'m2',nome:'Embaixador do Marco Zero',desc:'Recife',ids:['forte-do-brum','ponte-nassau']},
+{id:'m3',nome:'Explorador das Duas Cidades',desc:'Recife e Olinda',ids:['torre-malakoff','sobrado-mourisco']}
+];
+const QUIZ={
+'marco-zero':[{p:'O que deu nome ao Recife?',o:['Um rio da região','O arrecife na entrada do porto','Um navegador holandês','Uma árvore nativa'],c:1},{p:'O Marco Zero é o ponto de partida de quê?',o:['Das estradas de Pernambuco','Da primeira linha de bonde','Das linhas de ônibus','Da muralha da cidade'],c:0},{p:'Como se chega ao Parque das Esculturas, do outro lado?',o:['Por um túnel','De barco','Por uma ponte giratória','Só a nado'],c:1}],
+'alto-da-se':[{p:'Segundo a lenda, de onde vem o nome Olinda?',o:['De uma rainha','De uma exclamação: “Ó, linda”','De uma palavra indígena','De um rio'],c:1},{p:'Quem fundou Olinda?',o:['Maurício de Nassau','Duarte Coelho','Pedro Álvares Cabral','Joaquim Nabuco'],c:1},{p:'O que se vê no horizonte, do Alto da Sé?',o:['Os prédios do Recife','Fernando de Noronha','O Rio São Francisco','A Serra do Mar'],c:0}],
+'forte-do-brum':[{p:'Para que o forte foi construído?',o:['Defender o porto','Guardar açúcar','Servir de prisão','Servir de farol'],c:0},{p:'Quem tomou o Recife logo depois do início da obra?',o:['Franceses','Holandeses','Ingleses','Espanhóis'],c:1},{p:'O que funciona no forte hoje?',o:['Um mercado','Um museu militar','Uma escola','Um hotel'],c:1}],
+'ponte-nassau':[{p:'Quem mandou fazer a primeira ponte aqui?',o:['Duarte Coelho','Maurício de Nassau','Dom Pedro II','Joaquim Nabuco'],c:1},{p:'O que foi prometido na inauguração?',o:['Um boi voador','Fogos do Oriente','Um navio de ouro','Uma chuva de flores'],c:0},{p:'A ponte de hoje é feita principalmente de quê?',o:['Madeira','Pedra','Ferro','Bambu'],c:2}],
+'torre-malakoff':[{p:'Para que a torre foi construída?',o:['Farol do porto','Portão do Arsenal, com observatório','Caixa d’água','Prisão'],c:1},{p:'De onde vem o nome Malakoff?',o:['De um engenheiro russo','De uma fortaleza da Guerra da Crimeia','De um navio','De um bairro do Recife'],c:1},{p:'Em que década foi erguida?',o:['1650','1750','1850','1950'],c:2}],
+'sobrado-mourisco':[{p:'Como se chamam as treliças das varandas?',o:['Muxarabis','Azulejos','Balaústres','Cobogós'],c:0},{p:'De onde vem essa herança?',o:['Árabe, pela Península Ibérica','Holandesa','Indígena','Japonesa'],c:0},{p:'Para que servia a treliça?',o:['Ver a rua sem ser visto','Guardar água','Afastar pássaros','Marcar as horas'],c:0}]
+};
+const DEMO_CODE='K7P2-QX9M';
+const NEAR_MZ=[-34.87135,-8.06335], OUT=[-34.876,-8.064];
+const byId=id=>M.find(m=>m.id===id);
+function dist(a,b){const k=Math.cos(a[1]*Math.PI/180);const dx=(b[0]-a[0])*111320*k,dy=(b[1]-a[1])*110540;return Math.sqrt(dx*dx+dy*dy);}
+function circle(c,r,n){n=n||72;const k=Math.cos(c[1]*Math.PI/180);const pts=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;pts.push([c[0]+r*Math.cos(a)/(111320*k),c[1]+r*Math.sin(a)/110540]);}return {type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[pts]}};}
+const lvl=p=>Math.floor(p/500)+1;
+const fmt=n=>n.toLocaleString('pt-BR');
+const fmtDist=d=>d<1000?'a '+Math.max(10,Math.round(d/10)*10)+' m de você':'a '+(d/1000).toFixed(1).replace('.',',')+' km de você';
+const excerpt=(t,n)=>{n=n||92;return t.length>n?t.slice(0,t.lastIndexOf(' ',n))+'…':t;};
+const PIN0=(m,st,src)=>{ const col=st==='col', aw=st==='awake', S=aw?60:52, bc=col?'#D25316':aw?'#F7B22F':'#7C8486', tl=S/2-8;
+  const z=(i,sz,r,t)=>'<span data-pin-anim="1" aria-hidden="true" style="position:absolute;left:'+r+'px;top:'+t+'px;font-family:\'Plus Jakarta Sans\',sans-serif;font-weight:700;font-size:'+sz+'px;line-height:1;color:#02495B;pointer-events:none;animation:recgo-zzz 2.4s ease-in-out '+(i*0.6)+'s infinite">z</span>';
+  const zb='<div aria-hidden="true" style="position:absolute;right:-6px;top:-5px;width:6px;height:6px;border-radius:50%;background:#FDF4E1;box-shadow:0 0 0 1.5px rgba(2,73,91,.25);pointer-events:none"></div><div aria-hidden="true" style="position:absolute;right:-13px;top:-15px;width:9px;height:9px;border-radius:50%;background:#FDF4E1;box-shadow:0 0 0 1.5px rgba(2,73,91,.25);pointer-events:none"></div><div aria-hidden="true" style="position:absolute;right:-34px;top:-46px;width:38px;height:32px;border-radius:16px;background:#FDF4E1;box-shadow:0 0 0 1.5px rgba(2,73,91,.25);overflow:hidden;pointer-events:none">'+z(0,8,6,18)+z(1,10,14,16)+z(2,12,23,14)+'</div>';
+  return '<div style="position:relative;width:'+S+'px;height:'+(S+10)+'px;filter:drop-shadow(0 3px 4px rgba(2,73,91,.3))">'+
+  (aw?'<div data-pin-pulse="1" aria-hidden="true" style="position:absolute;left:0;top:0;width:'+S+'px;height:'+S+'px;box-sizing:border-box;border-radius:50%;border:3px solid #F7B22F;pointer-events:none;animation:recgo-ring 1.6s ease-out infinite"></div>':'')+
+  '<div style="position:absolute;left:'+tl+'px;top:'+(S-5)+'px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:15px solid '+bc+'"></div>'+
+  '<div style="position:absolute;left:0;top:0;width:'+S+'px;height:'+S+'px;box-sizing:border-box;border-radius:50%;border:3px solid '+bc+';background:#EADFC6;overflow:hidden'+(aw?';box-shadow:0 0 0 4px rgba(247,178,47,.35),0 0 16px 5px rgba(247,178,47,.5)':'')+'"><img src="'+src+'" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;'+(col||aw?'':'filter:grayscale(1) contrast(1.05)')+'"></div>'+
+  (col?'<div style="position:absolute;right:-5px;top:-4px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:#366D35;border:2px solid #FDF4E1;display:flex;align-items:center;justify-content:center"><span style="font-family:\'Material Symbols Rounded\';font-size:14px;line-height:1;color:#FDF4E1;font-variation-settings:\'FILL\' 1,\'wght\' 700">check</span></div>':'')+
+  (st==='sleep'?zb:'')+'</div>'; };
+const PIN=(m,st)=>PIN0(m,st,'../assets/_prototipo/monumentos/'+m.id+'.jpg');
+const USER_HTML='<div style="position:relative;width:150px;height:150px"><div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -30deg,rgba(2,122,154,.42) 0deg,rgba(2,122,154,.12) 60deg,transparent 60deg);transform:rotate(25deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 70%);mask:radial-gradient(circle,#000 18%,transparent 70%)"></div><div style="position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#D25316;border:3.5px solid #fff;box-shadow:0 1px 8px rgba(0,0,0,.35)"></div></div>';
+
+class Component extends DCLogic {
+  mapEl = React.createRef();
+  pins = {};
+  state = this.initial();
+  initial(){
+    const awake=this.props.awakeAtStart ?? true;
+    return {screen:'login',pos:awake?NEAR_MZ:OUT,previewId:null,cur:'marco-zero',layer:0,
+      collected:['alto-da-se','forte-do-brum','torre-malakoff','mercado-ribeira'],points:700,
+      saved:[{mid:'alto-da-se',layer:0}],favs:['sobrado-mourisco'],read:{'alto-da-se':[0,1,2]},
+      quizDone:{'alto-da-se':true},quizWon:['alto-da-se'],missionsDone:[],lastReward:null,oxeClosed:false,
+      email:'marina@email.com',senha:'recife123',showPass:false,loginErr:'',
+      nome:'',cEmail:'',cSenha:'',cadErr:'',userName:'Marina Souza',
+      code:'',codeErr:'',redeeming:false,quiz:{q:0,wrong:[],answered:false,first:[],finished:false,awarded:false,checking:null},
+      albumOpen:null,diarioTab:'historias',toast:'',
+      conn:'ok',gps:'ok',cam:'ok',retrying:false,loginLoading:false,visLoading:false,cadLoading:false,sessionExpired:false,qrInfo:'',stateGuide:null,kbd:false};
+  }
+  componentDidMount(){ this.waitMap(); const s='monRecife'; if(s&&s!=='login') setTimeout(()=>this.go(s),0); }
+  componentWillUnmount(){ clearTimeout(this.qt); clearTimeout(this.wk); clearTimeout(this.t); clearTimeout(this.tt); cancelAnimationFrame(this.raf); try{this.map&&this.map.remove();}catch(e){} }
+  waitMap(){ if(window.maplibregl&&this.mapEl.current) this.initMap(); else this.t=setTimeout(()=>this.waitMap(),120); }
+  initMap(){
+    const ml=window.maplibregl;
+    try{
+      const map=new ml.Map({container:this.mapEl.current,style:'https://tiles.openfreemap.org/styles/positron',center:this.state.pos,zoom:16.3,attributionControl:false,dragRotate:false,pitchWithRotate:false,preserveDrawingBuffer:true});
+      map.touchZoomRotate.disableRotation();
+      this.map=map;
+      map.on('load',()=>{
+        this.recolor();
+        map.addSource('ring',{type:'geojson',data:circle(this.state.pos,80)});
+        map.addSource('pulse',{type:'geojson',data:circle(this.state.pos,1,48)});
+        map.addLayer({id:'ring-fill',type:'fill',source:'ring',paint:{'fill-color':'#027A9A','fill-opacity':0.09}});
+        map.addLayer({id:'ring-line',type:'line',source:'ring',paint:{'line-color':'#027A9A','line-width':2,'line-opacity':0.55}});
+        map.addLayer({id:'pulse',type:'line',source:'pulse',paint:{'line-color':'#027A9A','line-width':3,'line-opacity':0.6}});
+        M.forEach(m=>{
+          const el=document.createElement('div'); el.style.cursor='pointer';
+          el.addEventListener('click',e=>{e.stopPropagation();this.openPreview(m.id);});
+          const mk=new ml.Marker({element:el,anchor:'bottom'}).setLngLat([m.lng,m.lat]).addTo(map);
+          this.pins[m.id]={el,mk};
+        });
+        const u=document.createElement('div'); u.innerHTML=USER_HTML; u.style.pointerEvents='none';
+        this.userMk=new ml.Marker({element:u}).setLngLat(this.state.pos).addTo(map);
+        this.mapReady=true; this.applyGps(); this.syncPins(); this.tick();
+      });
+      map.on('click',()=>{ if(this.state.screen==='previa') this.closePreview(); });
+    }catch(e){ console.warn('Mapa indisponível',e); }
+  }
+  recolor(){
+    const map=this.map;
+    map.getStyle().layers.forEach(l=>{
+      const sl=l['source-layer'], id=l.id;
+      const set=(p,v)=>{try{map.setPaintProperty(id,p,v);}catch(e){}};
+      const hide=()=>{try{map.setLayoutProperty(id,'visibility','none');}catch(e){}};
+      if(l.type==='background') set('background-color','#F5EFE0');
+      else if(sl==='water'&&l.type==='fill') set('fill-color','#BCDDE4');
+      else if(sl==='waterway'&&l.type==='line') set('line-color','#BCDDE4');
+      else if(sl==='park'||(sl==='landcover'&&/wood|grass|park|forest|scrub|meadow/.test(id))){ if(l.type==='fill'){set('fill-color','#D3E2C2');set('fill-opacity',0.9);} }
+      else if((sl==='landuse'||sl==='landcover')&&l.type==='fill') set('fill-color','#EFE6D1');
+      else if(sl==='building'){ if(l.type==='fill'){set('fill-color','#EADCC2');set('fill-outline-color','#E0CFAF');} else hide(); }
+      else if(sl==='transportation'&&l.type==='line'){ set('line-color',/casing|outline/.test(id)?'#E2D2B2':'#FFFBF1'); }
+      else if(sl==='boundary'||sl==='aeroway') hide();
+      else if(l.type==='symbol'){
+        if(sl==='place'||sl==='water_name'){ set('text-color',sl==='water_name'?'#027A9A':'#02495B'); set('text-halo-color','#F5EFE0'); }
+        else hide();
+      }
+    });
+  }
+  tick(){
+    const loop=()=>{
+      const t=(performance.now()%2600)/2600;
+      try{ this.map.getSource('pulse').setData(circle(this.state.pos,80*t,48)); this.map.setPaintProperty('pulse','line-opacity',0.7*(1-t)); }catch(e){}
+      this.raf=requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  applyGps(){ const off=this.state.gps==='denied'; try{ this.userMk.getElement().style.visibility=off?'hidden':'visible'; ['ring-fill','ring-line','pulse'].forEach(id=>this.map.setLayoutProperty(id,'visibility',off?'none':'visible')); }catch(e){} }
+  awakeId(s){ s=s||this.state; if(s.gps==='denied') return null; let best=null,bd=81; M.forEach(m=>{const d=dist(s.pos,[m.lng,m.lat]); if(d<bd){bd=d;best=m.id;}}); return best; }
+  nearestId(s){ s=s||this.state; if(s.gps==='denied') return null; let best=null,bd=Infinity; M.forEach(m=>{ if(s.collected.includes(m.id)) return; const d=dist(s.pos,[m.lng,m.lat]); if(d<bd){bd=d;best=m.id;} }); return best; }
+  syncPins(){ const a=this.awakeId(), col=this.state.collected; M.forEach(m=>{const p=this.pins[m.id]; if(!p) return; const st=col.includes(m.id)?'col':m.id===a?'awake':'sleep'; const lbl=m.nome+(st==='col'?', resgatado':st==='awake'?', acordado':', adormecido'); p.el.innerHTML=PIN(m,st); p.el.setAttribute('role','button'); p.el.setAttribute('aria-label',lbl); p.el.style.zIndex=st==='awake'?'5':st==='col'?'2':'1';}); }
+  componentDidUpdate(pp,ps){
+    if(!this.mapReady) return;
+    if(ps.pos!==this.state.pos){ this.userMk.setLngLat(this.state.pos); try{this.map.getSource('ring').setData(circle(this.state.pos,80));}catch(e){} }
+    if(ps.gps!==this.state.gps) this.applyGps();
+    const a=this.awakeId(), pa=this.awakeId(ps);
+    if(a!==pa){ this.syncPins(); if(a){ try{navigator.vibrate&&navigator.vibrate([80,40,120]);}catch(e){} } }
+  }
+  ease(o){ if(this.map) try{this.map.easeTo(Object.assign({duration:700},o));}catch(e){} }
+  openPreview(id){ const m=byId(id); this.setState({previewId:id,screen:'previa'}); this.ease({center:[m.lng,m.lat],zoom:Math.max(15.5,this.map?this.map.getZoom():16),padding:{top:0,bottom:360,left:0,right:0}}); }
+  closePreview(){ this.setState({previewId:null,screen:'mapa'}); this.ease({padding:{top:0,bottom:0,left:0,right:0}}); }
+  teleport(id,silent){
+    const m=byId(id); const pos=[m.lng+0.00016,m.lat-0.00014];
+    this.setState(silent?{pos,gps:'ok',oxeClosed:false}:{pos,gps:'ok',oxeClosed:false,screen:'mapa',previewId:null});
+    if(this.map) try{this.map.flyTo({center:pos,zoom:16.6,duration:silent?0:1600,padding:{top:0,bottom:0,left:0,right:0}});}catch(e){}
+  }
+  center(){ if(this.state.gps==='denied') return this.showToast('Ative a localização para centralizar'); this.ease({center:this.state.pos,zoom:16.4,padding:{top:0,bottom:0,left:0,right:0}}); }
+  openMonument(id,layer){ layer=layer||0; this.setState(s=>({cur:id,layer,screen:'monumento',previewId:null,read:{...s.read,[id]:[...new Set([...(s.read[id]||[]),layer])]}})); }
+  showToast(msg){ clearTimeout(this.tt); this.setState({toast:msg}); this.tt=setTimeout(()=>this.setState({toast:''}),1800); }
+  redeem(mid){
+    this.setState(s=>{
+      if(s.collected.includes(mid)) return {redeeming:false,qrInfo:'already',codeErr:''};
+      const collected=[...s.collected,mid]; let pts=s.points+150;
+      const newM=MISSOES.filter(ms=>!s.missionsDone.includes(ms.id)&&ms.ids.every(i=>collected.includes(i)));
+      pts+=200*newM.length;
+      return {collected,points:pts,missionsDone:[...s.missionsDone,...newM.map(m=>m.id)],lastReward:{mid,missions:newM.map(m=>m.id),leveled:lvl(pts)>lvl(s.points)},screen:'recompensa',code:'',codeErr:'',redeeming:false};
+    });
+  }
+  doRedeem(){
+    if(this.state.redeeming) return;
+    this.setState({redeeming:true,codeErr:'',qrInfo:''});
+    setTimeout(()=>{
+      const s=this.state, m=byId(s.cur);
+      if(s.collected.includes(m.id)) return this.redeem(m.id);
+      if(s.gps==='denied') return this.setState({redeeming:false,codeErr:'Não conseguimos confirmar onde você está. Ative a localização para resgatar o selo.'});
+      const d=dist(s.pos,[m.lng,m.lat]);
+      if(d>80) return this.setState({redeeming:false,codeErr:'Você está a '+Math.round(d/10)*10+' m de '+m.nome+'. Chegue a menos de 80 m para resgatar o selo.'});
+      this.redeem(m.id);
+    },900);
+  }
+  startQuiz(){ this.setState({screen:'quiz',quiz:{q:0,wrong:[],answered:false,first:[],finished:false,awarded:false,checking:null}}); }
+  pick(i){
+    const s=this.state, qz=s.quiz, Q=QUIZ[s.cur][qz.q];
+    if(qz.answered||qz.finished||qz.checking!=null||qz.wrong.includes(i)) return;
+    this.setState({quiz:{...qz,checking:i}});
+    clearTimeout(this.qt);
+    this.qt=setTimeout(()=>{ const q2=this.state.quiz; const ok=i===Q.c; const first=[...q2.first]; if(first[q2.q]===undefined) first[q2.q]=ok; this.setState({quiz:{...q2,checking:null,first,answered:ok,wrong:ok?q2.wrong:[...q2.wrong,i]}}); },650);
+  }
+  nextQ(){
+    this.setState(s=>{
+      const qz=s.quiz;
+      if(qz.q<2) return {quiz:{...qz,q:qz.q+1,wrong:[],answered:false}};
+      const score=qz.first.filter(Boolean).length; const awarded=score>=2&&!s.quizWon.includes(s.cur);
+      return {quiz:{...qz,finished:true,awarded},points:s.points+(awarded?100:0),quizDone:{...s.quizDone,[s.cur]:true},quizWon:awarded?[...s.quizWon,s.cur]:s.quizWon};
+    });
+  }
+  go(k){
+    const S=o=>this.setState({previewId:null,albumOpen:null,conn:'ok',gps:'ok',cam:'ok',sessionExpired:false,qrInfo:'',codeErr:'',stateGuide:null,redeeming:false,kbd:false,...o});
+    const s=this.state;
+    const firstOpen=()=>(M.find(m=>m.id==='marco-zero'&&!s.collected.includes(m.id))||M.find(m=>!s.collected.includes(m.id))||M[0]).id;
+    if(k==='waking'){ S({stateGuide:k,conn:'waking'}); clearTimeout(this.wk); this.wk=setTimeout(()=>this.setState({conn:'ok'}),3500); return; }
+    if(k==='offline'){ S({stateGuide:k,screen:'mapa',conn:'offline'}); return; }
+    if(k==='gpsOff'){ S({stateGuide:k,screen:'mapa',gps:'denied',oxeClosed:false}); return; }
+    if(k==='camOff'){ const t=firstOpen(); this.teleport(t,true); S({stateGuide:k,cur:t,screen:'qr',cam:'denied',code:''}); return; }
+    if(k==='qrFar'){ const t=firstOpen(); S({stateGuide:k,cur:t,screen:'qr',pos:OUT,code:''}); if(this.map) try{this.map.jumpTo({center:OUT});}catch(e){} return; }
+    if(k==='qrAlready'){ const t=s.collected[0]||'alto-da-se'; this.teleport(t,true); S({stateGuide:k,cur:t,screen:'qr',code:''}); return; }
+    if(k==='qrKbd'){ const t=firstOpen(); this.teleport(t,true); S({stateGuide:k,cur:t,screen:'qr',code:'K7P2',kbd:true}); return; }
+    if(k==='session'){ S({stateGuide:k,screen:'login',sessionExpired:true}); return; }
+    if(['login','cadastro','mapa','album','missoes','perfil','diario'].includes(k)){ S({screen:k}); if(k==='mapa') this.center(); return; }
+    if(k==='previa'){ S({}); this.openPreview('teatro-santa-isabel'); return; }
+    if(k==='monOlinda'){ this.teleport('sobrado-mourisco',true); this.openMonument('sobrado-mourisco',0); return; }
+    if(k==='monRecife'){ this.teleport('marco-zero',true); this.openMonument('marco-zero',0); return; }
+    if(k==='qr'){ const t=(M.find(m=>m.id==='marco-zero'&&!s.collected.includes(m.id))||M.find(m=>!s.collected.includes(m.id))||M[0]).id; this.teleport(t,true); S({cur:t,screen:'qr',code:'',codeErr:''}); return; }
+    if(k==='recompensa'){
+      if(s.lastReward){ S({screen:'recompensa'}); return; }
+      const t=(M.find(m=>m.id==='marco-zero'&&!s.collected.includes(m.id))||M.find(m=>!s.collected.includes(m.id))||M[0]).id;
+      this.teleport(t,true); S({cur:t}); this.redeem(t); return;
+    }
+    if(k==='quiz'){ const t=s.lastReward&&QUIZ[s.lastReward.mid]?s.lastReward.mid:'marco-zero'; S({cur:t,quizDone:{...s.quizDone,[t]:false}}); this.startQuiz(); }
+  }
+  renderVals(){
+    const s=this.state, sc=s.screen, awake=this.awakeId(), cur=byId(s.cur);
+    if(this.mapReady&&this.lastPos!==s.pos){ this.lastPos=s.pos; const p=s.pos; setTimeout(()=>{ try{ this.userMk.setLngLat(p); this.map.getSource('ring').setData(circle(p,80)); }catch(e){} },0); }
+    const near=this.nearestId();
+    if(this.mapReady&&(this.lastGps!==s.gps||this.lastAwake!==awake||this.lastNear!==near||this.lastColl!==s.collected)){ this.lastGps=s.gps; this.lastAwake=awake; this.lastNear=near; this.lastColl=s.collected; setTimeout(()=>{ this.applyGps(); this.syncPins(); },0); }
+    const lv=lvl(s.points), lvProg=Math.round((s.points-(lv-1)*500)/5), toNext=lv*500-s.points;
+    const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+    const curAwake=awake===cur.id, curCol=s.collected.includes(cur.id);
+    const pv=s.previewId?byId(s.previewId):M[0];
+    const pvD=dist(s.pos,[pv.lng,pv.lat]);
+    const isSaved=s.saved.some(x=>x.mid===cur.id&&x.layer===s.layer);
+    const isFav=s.favs.includes(cur.id);
+    const canConcluir=curAwake&&!curCol;
+    const lr=s.lastReward, rw=lr?byId(lr.mid):cur;
+    const unread=lr?[0,1,2].find(i=>!(s.read[lr.mid]||[]).includes(i)):undefined;
+    const qs=QUIZ[s.cur], qz=s.quiz, Q=qs?qs[qz.q]:null;
+    const tabKey={mapa:'mapa',previa:'mapa',missoes:'missoes',album:'album',perfil:'perfil'}[sc];
+    const activeGuide=s.stateGuide||(sc==='monumento'?(cur.cidade==='Olinda'?'monOlinda':'monRecife'):sc);
+    let n=0;
+    const groups=[['Entrada',[['login','Login'],['cadastro','Cadastro']]],['Fluxo do monumento',[['mapa','Mapa'],['previa','Prévia'],['monOlinda','Monumento · Olinda'],['monRecife','Monumento · Recife'],['qr','Escanear QR'],['recompensa','Recompensa'],['quiz','Quiz bônus']]],['Abas e diário',[['album','Álbum'],['missoes','Missões'],['perfil','Perfil'],['diario','Diário de exploração']]],['Estados e erros',[['waking','Servidor acordando'],['offline','Sem internet'],['gpsOff','GPS negado'],['camOff','Câmera negada'],['qrFar','QR fora do raio'],['qrAlready','QR já resgatado'],['qrKbd','QR com teclado'],['session','Sessão expirada']]]];
+    const am=s.albumOpen?byId(s.albumOpen):null, amCol=am&&s.collected.includes(am.id);
+    const lastSaved=s.saved[s.saved.length-1];
+    const initials=s.userName.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+    const senhaOk=s.cSenha.length>=6&&s.cSenha.length<=72;
+    return {
+      mapRef:this.mapEl, showGuide:false, casario:CASARIO,
+      guideGroups:groups.map(([title,items])=>({title,items:items.map(([k,label])=>{n++;const on=k===activeGuide;return {label,num:String(n).padStart(2,'0'),bg:on?'#02495B':'transparent',color:on?'#FDF4E1':'#02495B',onClick:()=>this.go(k)};})})),
+      resetDemo:()=>{ const st=this.initial(); this.setState({...st,screen:'mapa'}); if(this.map) try{this.map.jumpTo({center:st.pos,zoom:16.3});}catch(e){} },
+      statusColor:sc==='qr'?'#FDF4E1':'#02495B', homeBar:sc==='qr'?'#FDF4E1':'#02495B',
+      isLogin:sc==='login',isCadastro:sc==='cadastro',isMapa:sc==='mapa',isPrevia:sc==='previa',isMon:sc==='monumento',isQr:sc==='qr',isRec:sc==='recompensa',isQuiz:sc==='quiz',isAlbum:sc==='album',isMissoes:sc==='missoes',isPerfil:sc==='perfil',isDiario:sc==='diario',
+      showMapUI:sc==='mapa'||sc==='previa', showTabs:['mapa','album','missoes','perfil'].includes(sc),
+      email:s.email,senha:s.senha,onEmail:e=>this.setState({email:e.target.value,loginErr:''}),onSenha:e=>this.setState({senha:e.target.value,loginErr:''}),
+      passType:s.showPass?'text':'password',passIcon:s.showPass?'visibility_off':'visibility',togglePass:()=>this.setState({showPass:!s.showPass}),
+      loginErr:s.loginErr,hasLoginErr:!!s.loginErr,
+      doLogin:()=>{ if(s.loginLoading) return; if(!validEmail(s.email)||s.senha.length<6||s.senha.length>72) return this.setState({loginErr:'Confira o e-mail e a senha.'}); this.setState({loginLoading:true,loginErr:''}); setTimeout(()=>{ const t=this.state; if(t.email.toLowerCase()==='marina@email.com'&&t.senha!=='recife123') return this.setState({loginLoading:false,loginErr:'E-mail ou senha incorretos.'}); this.setState({loginLoading:false,sessionExpired:false,screen:'mapa',userName:'Marina Souza'}); },1000); },
+      doVisitor:()=>{ if(s.visLoading) return; this.setState({visLoading:true}); setTimeout(()=>this.setState({visLoading:false,sessionExpired:false,screen:'mapa',userName:'Visitante'}),900); },
+      loginLoading:s.loginLoading,loginLabel:s.loginLoading?'Entrando…':'Entrar',visLoading:s.visLoading,visitorLabel:s.visLoading?'Entrando como visitante…':'Entrar como visitante',sessionExpired:s.sessionExpired,
+      cadLoading:s.cadLoading,cadLabel:s.cadLoading?'Criando conta…':'Criar conta',
+      toCadastro:()=>this.setState({screen:'cadastro',cadErr:''}),toLogin:()=>this.setState({screen:'login'}),
+      nome:s.nome,cEmail:s.cEmail,cSenha:s.cSenha,onNome:e=>this.setState({nome:e.target.value,cadErr:''}),onCEmail:e=>this.setState({cEmail:e.target.value,cadErr:''}),onCSenha:e=>this.setState({cSenha:e.target.value,cadErr:''}),
+      senhaHintColor:s.cSenha?(senhaOk?'#366D35':'#B5420F'):'#02495B',senhaHintIcon:s.cSenha?(senhaOk?'check_circle':'error'):'info',
+      cadErr:s.cadErr,hasCadErr:!!s.cadErr,
+      doCadastro:()=>{ if(!s.nome.trim()) return this.setState({cadErr:'Diga como quer ser chamado.'}); if(!validEmail(s.cEmail)) return this.setState({cadErr:'Confira o e-mail.'}); if(!senhaOk) return this.setState({cadErr:'A senha precisa ter de 6 a 72 caracteres.'}); if(s.cadLoading) return; this.setState({cadLoading:true,cadErr:''}); setTimeout(()=>{ const t=this.state; if(t.cEmail.trim().toLowerCase()==='marina@email.com') return this.setState({cadLoading:false,cadErr:'Este e-mail já tem uma conta. Entre com ele ou use outro e-mail.'}); this.setState({cadLoading:false,screen:'mapa',userName:t.nome.trim()}); },1000); },
+      lvLabel:'Nível '+lv,ptsLabel:fmt(s.points)+' pts',ptsFull:fmt(s.points)+' pontos',lvProg,toNextLabel:fmt(toNext)+' pontos para o nível '+(lv+1),
+      toPerfil:()=>this.setState({screen:'perfil',previewId:null}),
+      center:()=>this.center(),
+      isWaking:s.conn==='waking',isOffline:s.conn==='offline',retryLabel:s.retrying?'Tentando…':'Tentar de novo',
+      retryConn:()=>{ if(s.retrying) return; this.setState({retrying:true}); setTimeout(()=>this.setState({retrying:false,conn:'ok'}),1200); },
+      gpsOff:s.gps==='denied',enableGps:()=>this.setState({gps:'ok',oxeClosed:false}),
+      pvAsleepText:s.gps==='denied'?'Sua localização está desligada. Ative-a para acordar este monumento quando estiver perto dele.':'Este monumento está dormindo. Chegue a 80 m dele para acordá-lo e resgatar o selo.',
+      monAsleepText:s.gps==='denied'?'Localização desligada. Você pode ler a história; para resgatar o selo, ative a localização.':'Dormindo. Você pode ler a história; o selo só sai a menos de 80 m.',
+      camOk:s.cam!=='denied',camOff:s.cam==='denied',enableCam:()=>this.setState({cam:'ok'}),codeDivider:s.cam==='denied'?'digite o código da placa':'ou digite o código da placa',
+      qrAlready:s.qrInfo==='already',
+      isKbd:s.kbd,noKbd:!s.kbd,kbdOpen:()=>{ if(!this.state.kbd) this.setState({kbd:true}); },kbdClose:()=>this.setState({kbd:false}),
+      kbRows:[{pad:0,keys:'1234567890'.split('')},{pad:0,keys:'QWERTYUIOP'.split('')},{pad:14,keys:'ASDFGHJKL'.split('')},{pad:34,keys:'ZXCVBNM'.split('')}],
+      qBar:(qz.answered&&!qz.finished)||qz.finished,qNextBar:qz.answered&&!qz.finished,
+      monQuiz:curCol&&!!QUIZ[cur.id]&&!s.quizWon.includes(cur.id),monBarH:(curCol&&!!QUIZ[cur.id]&&!s.quizWon.includes(cur.id))?184:112,monStartQuiz:()=>this.startQuiz(),retryQuiz:()=>this.startQuiz(),
+      showOxe:!!awake&&!s.oxeClosed, oxeNome:awake?byId(awake).nome:'', oxeCor:awake?byId(awake).cor:'#F7B22F', centerBtnBottom:(!!awake&&!s.oxeClosed)?242:96,
+      oxeVer:()=>this.openMonument(awake,0), oxeClose:()=>this.setState({oxeClosed:true}),
+      pv,pvDist:fmtDist(pvD),pvAwake:pv.id===awake,pvAsleep:pv.id!==awake,
+      pvVer:()=>this.openMonument(pv.id,0),pvTeleport:()=>this.teleport(pv.id),closePreview:()=>this.closePreview(),
+      cur,isOlinda:cur.cidade==='Olinda',isRecife:cur.cidade==='Recife',
+      monAwake:curAwake&&!curCol,monAsleep:!curAwake&&!curCol,monCollected:curCol,
+      layerLabel:'Camada '+(s.layer+1)+' de 3',layerText:cur.camadas[s.layer],
+      layerDots:[0,1,2].map(i=>({bg:i<=s.layer?'#D25316':'rgba(2,73,91,.18)'})),
+      saveLabel:isSaved?'História salva':'Salvar história',saveFill:isSaved?"'FILL' 1":"'FILL' 0",saveBg:isSaved?'#02495B':'transparent',saveColor:isSaved?'#FDF4E1':'#02495B',
+      toggleSave:()=>{ const saved=isSaved?s.saved.filter(x=>!(x.mid===cur.id&&x.layer===s.layer)):[...s.saved,{mid:cur.id,layer:s.layer}]; this.setState({saved}); if(!isSaved) this.showToast('Guardada no seu diário'); },
+      nextLayer:()=>{ const l=(s.layer+1)%3; this.setState({layer:l,read:{...s.read,[cur.id]:[...new Set([...(s.read[cur.id]||[]),l])]}}); },
+      favFill:isFav?"'FILL' 1":"'FILL' 0",
+      toggleFav:()=>{ this.setState({favs:isFav?s.favs.filter(x=>x!==cur.id):[...s.favs,cur.id]}); if(!isFav) this.showToast('Nos seus favoritos'); },
+      concluirBg:canConcluir?'#D25316':'rgba(2,73,91,.12)',concluirColor:canConcluir?'#fff':'#02495B',concluirShadow:canConcluir?'0 3px 0 #A3400F':'none',
+      concluirLabel:curCol?'Selo já resgatado':canConcluir?'Concluí o desafio':'Chegue perto para concluir',
+      concluir:()=>{ if(canConcluir) this.setState({screen:'qr',code:'',codeErr:''}); else if(!curCol) this.showToast('O selo só sai a menos de 80 m'); },
+      toMap:()=>this.setState({screen:'mapa',previewId:null}),toAlbum:()=>this.setState({screen:'album',previewId:null,albumOpen:null}),
+      qrBack:()=>this.setState({screen:'monumento'}),
+      qrNotice:cur.nome+(curAwake?' está acordado. Aponte para o QR da placa.':s.gps==='denied'?': ative a localização para confirmar que você está no local.':' precisa estar acordado para o resgate.'),
+      code:s.code,onCode:e=>{ let v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8); if(v.length>4) v=v.slice(0,4)+'-'+v.slice(4); this.setState({code:v,codeErr:''}); },
+      codeErr:s.codeErr,hasCodeErr:!!s.codeErr,
+      simulate:()=>this.doRedeem(),
+      submitCode:()=>{ if(s.code!==DEMO_CODE) return this.setState({codeErr:s.code.length<9?'O código tem 8 letras e números.':'Esse código não é deste monumento.'}); this.setState({kbd:false}); this.doRedeem(); },
+      redeemLabel:s.redeeming?'Confirmando no local…':'Resgatar selo',
+      rwNome:rw.nome,rwCor:rw.cor,recLeveled:!!(lr&&lr.leveled),
+      recMissions:lr?lr.missions.map(id=>({nome:MISSOES.find(m=>m.id===id).nome})):[],
+      recVisse:unread!==undefined,recVisseLabel:unread!==undefined?'Camada '+(unread+1)+' de 3':'',recVisseText:unread!==undefined?excerpt(rw.camadas[unread]):'',
+      recVisseOpen:()=>this.openMonument(rw.id,unread),
+      hasQuiz:!!(lr&&QUIZ[lr.mid]&&!s.quizWon.includes(lr.mid)),startQuiz:()=>this.setState({cur:lr.mid},()=>this.startQuiz()),
+      quizDots:[0,1,2].map(i=>({bg:qz.first[i]===true?'#366D35':qz.first[i]===false?'#D25316':i===qz.q&&!qz.finished?'#02495B':'rgba(2,73,91,.18)'})),
+      qNumLabel:qz.finished?'Resultado':'Pergunta '+(qz.q+1)+' de 3',
+      qPlaying:!qz.finished&&!!Q,qText:Q?Q.p:'',
+      qOpts:Q?Q.o.map((label,i)=>{ const w=qz.wrong.includes(i), r=qz.answered&&i===Q.c; return {label,letter:'ABCD'[i],bg:r?'#366D35':w?'#F8E3D6':'#FDF4E1',color:r?'#FDF4E1':w?'#8E360B':'#02495B',border:r?'#366D35':w?'#D25316':'rgba(2,73,91,.2)',icon:r?'check':w?'close':'',checking:qz.checking===i,idle:qz.checking!==i,op:(qz.checking!=null&&qz.checking!==i)?0.5:1,onClick:()=>this.pick(i)}; }):[],
+      qChecking:qz.checking!=null,
+      qFbWrong:!qz.answered&&qz.wrong.length>0&&qz.checking==null,qFbOk:qz.answered,qFbOkText:qz.first[qz.q]?'Isso! Acertou de primeira.':'Agora sim. Essa fica de lição.',
+      qShowNext:qz.answered,nextLabel:qz.q<2?'Próxima pergunta':'Ver resultado',nextQ:()=>this.nextQ(),
+      qFinished:qz.finished,qScoreLabel:'Você acertou '+qz.first.filter(Boolean).length+' de 3',qAwarded:qz.finished&&qz.awarded,qNotAwarded:qz.finished&&!qz.awarded,
+      albumCount:s.collected.length+' de 14 selos',
+      albumItems:M.map(m=>{ const c=s.collected.includes(m.id); return {nome:m.nome,cidade:m.cidade,collected:c,locked:!c,tile:c?m.cor:'transparent',corners:c?CORNERS(9):'none',shadow:c?'0 3px 0 rgba(2,73,91,.16)':'inset 0 0 0 2px rgba(2,73,91,.18)',bg:c?'repeating-linear-gradient(135deg,#EADFC6 0 6px,#F6EEDC 6px 12px)':'repeating-linear-gradient(135deg,#E6E1D4 0 6px,#EEEADF 6px 12px)',ring:c?'#F7B22F':'#BDBFBB',color:c?'#02495B':'#5E6668',onClick:()=>this.setState({albumOpen:m.id})}; }),
+      albumOpen:!!am,closeAlbum:()=>this.setState({albumOpen:null}),
+      am:am?{nome:am.nome,tile:amCol?am.cor:'#E4DED0',corners:amCol?CORNERS(17):'none',shadow:amCol?'0 0 0 4px #FDF4E1,0 10px 24px rgba(2,73,91,.22)':'inset 0 0 0 2px rgba(2,73,91,.18)',label:amCol?'selo: '+am.nome:'selo bloqueado',bg:amCol?'repeating-linear-gradient(135deg,#EADFC6 0 7px,#F6EEDC 7px 14px)':'repeating-linear-gradient(135deg,#DCDCD6 0 7px,#E6E5E0 7px 14px)',ring:amCol?'#F7B22F':'#BDBFBB',color:amCol?'#02495B':'#5E6668',status:amCol?am.cidade+' · resgatado':'Ainda dormindo. Vá até '+am.nome+', em '+am.cidade+', para acordar este selo.'}:{nome:'',tile:'',corners:'none',shadow:'none',label:'',bg:'',ring:'',color:'',status:''},
+      missions:MISSOES.map(ms=>{ const k=ms.ids.filter(i=>s.collected.includes(i)).length, done=s.missionsDone.includes(ms.id); return {nome:ms.nome,desc:ms.desc,prog:k*50,progLabel:k+' de 2',barColor:done?'#366D35':'#F7B22F',chip:done?'Concluída':'+200 pontos',chipBg:done?'#366D35':'#F7B22F',chipColor:done?'#FDF4E1':'#02495B',mons:ms.ids.map(i=>{const c=s.collected.includes(i),m=byId(i);return {nome:m.nome,cidade:m.cidade,icon:c?'check':'',door:c?m.cor:'transparent',doorLine:c?m.cor:'rgba(2,73,91,.35)'};})}; }),
+      initials,userName:s.userName,
+      profVisse:!!lastSaved,profVisseLabel:lastSaved?byId(lastSaved.mid).nome:'',profVisseText:lastSaved?excerpt(byId(lastSaved.mid).camadas[lastSaved.layer],110):'',
+      profVisseOpen:()=>lastSaved&&this.openMonument(lastSaved.mid,lastSaved.layer),
+      savedCount:String(s.saved.length),favCount:String(s.favs.length),
+      toDiario:()=>this.setState({screen:'diario',diarioTab:'historias'}),toFavs:()=>this.setState({screen:'diario',diarioTab:'favoritos'}),
+      logout:()=>this.setState({screen:'login',sessionExpired:false}),
+      diarioTabs:[['historias','Histórias'],['favoritos','Favoritos'],['conquistas','Conquistas']].map(([k,label])=>{const on=s.diarioTab===k;return {label,bg:on?'#FDF4E1':'transparent',color:'#02495B',shadow:on?'0 1px 4px rgba(2,73,91,.15)':'none',onClick:()=>this.setState({diarioTab:k})};}),
+      tabHist:s.diarioTab==='historias',tabFav:s.diarioTab==='favoritos',tabConq:s.diarioTab==='conquistas',
+      savedList:s.saved.slice().reverse().map(x=>{const m=byId(x.mid);return {nome:m.nome,label:'Camada '+(x.layer+1)+' de 3',text:excerpt(m.camadas[x.layer],110),onClick:()=>this.openMonument(x.mid,x.layer)};}),
+      savedEmpty:s.saved.length===0,
+      favList:s.favs.map(id=>{const m=byId(id);return {nome:m.nome,cidade:m.cidade,onClick:()=>this.openMonument(id,0)};}),favEmpty:s.favs.length===0,
+      conquistas:[
+        ...s.missionsDone.map(id=>({icon:'flag',title:MISSOES.find(m=>m.id===id).nome,sub:'Missão concluída · +200 pontos',bg:'#366D35',fg:'#FDF4E1'})),
+        {icon:'photo_album',title:s.collected.length+' de 14 selos',sub:'no seu álbum',bg:'#F7B22F',fg:'#02495B'},
+        {icon:'quiz',title:s.quizWon.length+(s.quizWon.length===1?' quiz bônus':' quizzes bônus'),sub:'acertados',bg:'#027A9A',fg:'#FDF4E1'},
+        {icon:'star',title:'Nível '+lv,sub:fmt(s.points)+' pontos',bg:'#D25316',fg:'#FFFFFF'}
+      ],
+      tabItems:[['mapa','Mapa','map'],['missoes','Missões','flag'],['album','Álbum','photo_album'],['perfil','Perfil','person']].map(([k,label,icon])=>{const on=k===tabKey;return {label,icon,arch:on?'rgba(210,83,22,.14)':'transparent',color:on?'#D25316':'#02495B',fill:on?"'FILL' 1":"'FILL' 0",onClick:()=>this.setState({screen:k,previewId:null,albumOpen:null})};}),
+      toast:s.toast,hasToast:!!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
