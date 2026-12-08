@@ -37,9 +37,15 @@ O `README.md` da raiz está desatualizado e descreve a versão anterior. Em caso
 - Chamadas à API: `fetch` num módulo `src/api.ts`. Token JWT no `localStorage`, enviado como `Authorization: Bearer <token>`.
 - Estado do usuário logado: um `useContext`. Sem Redux, sem TanStack Query, sem biblioteca de componentes.
 - Estilo: CSS com as variáveis de `design/tokens.css`. Fonte Plus Jakarta Sans.
-- PWA com `vite-plugin-pwa` (ícone e tela cheia), **sem modo offline** (RNF03).
+- PWA com `vite-plugin-pwa` (ícone e tela cheia), **sem modo offline** (RNF03). Configuração obrigatória:
+  - `registerType: 'autoUpdate'`, para o celular pegar a versão nova logo depois de cada deploy;
+  - só os arquivos do site (HTML, JS, CSS, imagens) podem ir para o cache; **nenhuma chamada à API** (`VITE_API_URL`) pode ser guardada pelo service worker;
+  - sem página offline; sem internet, o app mostra o aviso de conexão (RNF03).
 - Endereço da API em `VITE_API_URL`. API publicada: https://programando-o-futuro-6zpg.onrender.com
-- Deploy: Render Static Site, em HTTPS (exigido para GPS e câmera).
+- Deploy: Render Static Site, em HTTPS (exigido para GPS e câmera). Configuração obrigatória no painel do Render:
+  - **Build command:** `npm ci && npm run build`; **Publish directory:** `dist` (com Root Directory `web`).
+  - **Redirects/Rewrites:** origem `/*`, destino `/index.html`, ação **Rewrite**. Sem isso, atualizar a página ou abrir um link direto (por exemplo `/mapa`) dá "Not Found".
+  - **Environment:** `VITE_API_URL` com o endereço da API.
 
 ### Versões (conferidas no npm em 07/12/2026)
 
