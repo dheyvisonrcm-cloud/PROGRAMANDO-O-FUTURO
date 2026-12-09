@@ -47,10 +47,10 @@ O Neon nunca é usado nos testes.
 - [x] 1.3 **[NÚCLEO]** Incluir `cidade` em `MonumentoMapa` (`schemas.py`).
 
   Verificar com uma checagem nova no `testar_api.py`: todo item de `GET /monumentos` tem `cidade` em `{"Olinda", "Recife"}` e nenhum tem `qrcode_hash`. (RF06, HU07)
-- [ ] 1.4 **[NÚCLEO]** Abrir a PR do bloco 1 com o passo a passo de teste local. Pedir ao autor do backend para configurar `CORS_ORIGINS` no Render da API, com o domínio do novo site quando existir.
+- [x] 1.4 **[NÚCLEO]** Abrir a PR do bloco 1 com o passo a passo de teste local. Pedir ao autor do backend para configurar `CORS_ORIGINS` no Render da API, com o domínio do novo site quando existir.
 
   Verificar: a PR é aprovada e entra em `dev`. (RNF01)
-- [ ] 1.5 **[NÚCLEO]** Logo depois da aprovação, abrir a PR de `dev` para `main` com o bloco 1, sem esperar migração, e antes de qualquer PR do bloco 4 entrar em `dev`. O autor do backend aprova e a API é publicada.
+- [x] 1.5 **[NÚCLEO]** Logo depois da aprovação, abrir a PR de `dev` para `main` com o bloco 1, sem esperar migração, e antes de qualquer PR do bloco 4 entrar em `dev`. O autor do backend aprova e a API é publicada.
 
   Verificar:
   - antes do merge, `git log main..dev` não mostra commits dos blocos 4 ou 6;
@@ -59,7 +59,7 @@ O Neon nunca é usado nos testes.
 
 ## 2. Base do `web/` · branch `feat/web-base`
 
-- [ ] 2.1 **[NÚCLEO]** Criar o projeto com `npm create vite@9.4.0 web -- --template react-ts`.
+- [x] 2.1 **[NÚCLEO]** Criar o projeto com `npm create vite@9.4.0 web -- --template react-ts`.
   - Instalar as versões do `CLAUDE.md`: `react-router`, `maplibre-gl`, `qr-scanner`, `vite-plugin-pwa`, `@vitejs/plugin-basic-ssl` (dev) e `vite-plugin-svgr`.
   - Criar `.nvmrc` (22) e `engines`, deixar `strict` ativo e versionar o `package-lock.json`.
   - Se houver conflito de versão, parar e avisar, sem `--legacy-peer-deps`.
