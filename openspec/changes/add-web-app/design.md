@@ -143,7 +143,7 @@ web/public/
 ### D9. PWA
 `vite-plugin-pwa` com:
 - `registerType: 'autoUpdate'`;
-- `workbox.globPatterns` só de `js, css, html, svg, png, jpg, json, woff2`;
+- `workbox.globPatterns` só de `js, css, html, svg, png, jpg, webp, json, woff2`;
 - fotos (`monumentos/`) e selos (`selos/`) fora do precache (`globIgnores`), para não pesar nos dados móveis na primeira visita;
 - `navigateFallback: 'index.html'`, que só serve para o site e não é página offline;
 - nenhum `runtimeCaching` para a origem de `VITE_API_URL`, nem para os tiles do OpenFreeMap;

@@ -10,7 +10,7 @@ export default function TelaAcordando() {
     <main className="tela-acordando" aria-busy="true">
       <img
         className="tela-acordando__logo"
-        src="/marca/recgo-logo.png"
+        src="/marca/recgo-logo.webp"
         alt="RecGO"
         width={220}
         height={73}

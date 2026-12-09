@@ -50,7 +50,7 @@ export default defineConfig(({ command, isPreview }) => {
         workbox: {
           // Só arquivos do site. Não há runtimeCaching: as chamadas à API (VITE_API_URL) e os
           // tiles do OpenFreeMap nunca passam pelo cache do service worker.
-          globPatterns: ['**/*.{js,css,html,svg,png,jpg,json,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,woff2}'],
           // Fotos e selos ficam fora do precache: seriam cerca de 5 MB baixados na primeira
           // visita, pelos dados móveis. Eles vêm da rede quando a tela precisa (cache do navegador).
           globIgnores: ['monumentos/**', 'selos/**'],
