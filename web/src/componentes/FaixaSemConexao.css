@@ -1,0 +1,80 @@
+/* Faixa "Sem conexão" (componentes.md §19): cartão flutuante abaixo da barra de status,
+   a 20 das bordas, acima de tudo (inclusive da barra de abas e da tela "Acordando"). */
+.faixa-sem-conexao {
+  position: fixed;
+  z-index: 80;
+  top: var(--topo-tela);
+  left: calc(var(--esp-5) + var(--seguro-esquerda));
+  right: calc(var(--esp-5) + var(--seguro-direita));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--esp-3) var(--esp-3) var(--esp-3) 14px;
+  border-radius: var(--raio-card);
+  background: var(--azul-profundo);
+  color: var(--creme);
+  box-shadow: var(--sombra-cartao);
+  animation: aparecer 0.25s ease-out both;
+}
+
+.faixa-sem-conexao__icone {
+  flex: none;
+  font-size: 26px;
+}
+
+.faixa-sem-conexao__textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.faixa-sem-conexao__titulo {
+  font-size: var(--texto-corpo);
+  font-weight: var(--peso-extrabold);
+  line-height: var(--altura-linha-destaque);
+}
+
+.faixa-sem-conexao__apoio {
+  font-size: 13px;
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-rotulo);
+}
+
+/* Botão --creme de 44 (área de toque de 48 pelo .toque-48). Os rótulos "Tentar de novo" e
+   "Tentando…" ficam na mesma célula do grid; o oculto só guarda a largura. */
+.faixa-sem-conexao__botao {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 var(--esp-3);
+  border: none;
+  border-radius: var(--raio-pequeno);
+  background: var(--creme);
+  color: var(--azul-profundo);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-extrabold);
+  white-space: nowrap;
+}
+
+.faixa-sem-conexao__botao > span {
+  grid-area: 1 / 1;
+}
+
+.faixa-sem-conexao__rotulo--oculto {
+  visibility: hidden;
+}
+
+.faixa-sem-conexao__botao:active {
+  background: var(--areia);
+}
+
+.faixa-sem-conexao__botao[aria-busy='true'] {
+  cursor: progress;
+}
+
+.faixa-sem-conexao__botao:focus-visible {
+  outline-color: var(--creme);
+}

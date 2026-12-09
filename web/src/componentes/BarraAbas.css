@@ -1,0 +1,51 @@
+/* Barra de abas (componentes.md §6).
+   Fica no fim da coluna da tela, presa na base com sticky (não cobre o conteúdo). */
+.barra-abas {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px 8px var(--seguro-base);
+  background: var(--creme);
+  border-top: 1px solid var(--borda-suave);
+}
+
+.barra-abas__aba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--altura-abas);
+  color: var(--azul-profundo);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.barra-abas__arco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 30px;
+  border-radius: 15px 15px 4px 4px;
+  font-size: 26px;
+}
+
+.barra-abas__rotulo {
+  font-size: var(--texto-legenda);
+  font-weight: var(--peso-bold);
+  line-height: var(--altura-linha-legenda);
+}
+
+/* Ativa e pressionada: terracota, ícone cheio e arco com fundo */
+.barra-abas__aba[aria-current='page'],
+.barra-abas__aba:active {
+  color: var(--terracota);
+}
+
+.barra-abas__aba[aria-current='page'] .barra-abas__arco,
+.barra-abas__aba:active .barra-abas__arco {
+  background: var(--aba-ativa-fundo);
+}

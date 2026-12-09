@@ -1,0 +1,66 @@
+/* Aviso de estado (componentes.md §11) */
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--esp-3) 14px;
+  border-radius: var(--raio-pequeno);
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-rotulo);
+}
+
+.aviso__icone {
+  flex: none;
+  font-size: 22px;
+}
+
+.aviso--dormindo,
+.aviso--dormindo-sem-gps {
+  background: var(--adormecido-fundo);
+  color: var(--azul-profundo);
+}
+
+.aviso--acordado {
+  background: var(--acordado-fundo);
+  border: 1.5px solid var(--dourado);
+  color: var(--azul-profundo);
+  font-weight: var(--peso-bold);
+}
+
+.aviso--acordado .aviso__icone {
+  color: var(--terracota);
+}
+
+.aviso--resgatado {
+  background: var(--verde);
+  color: var(--creme);
+  font-weight: var(--peso-bold);
+}
+
+.aviso--sessao-expirada {
+  background: var(--areia);
+  border: 2px solid var(--azul-profundo);
+  color: var(--azul-profundo);
+  font-weight: var(--peso-bold);
+}
+
+.aviso--aviso-noite {
+  background: var(--aviso-escuro-fundo);
+  border: 1.5px solid var(--dourado);
+  color: var(--creme);
+}
+
+.aviso--aviso-noite .aviso__icone {
+  color: var(--dourado);
+}
+
+.aviso--erro-noite {
+  background: var(--erro-escuro-fundo);
+  border: 1.5px solid var(--erro-claro);
+  color: var(--erro-texto-claro);
+}
+
+.aviso--erro-noite .aviso__icone {
+  color: var(--erro-claro);
+}

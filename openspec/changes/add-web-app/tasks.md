@@ -47,10 +47,10 @@ O Neon nunca é usado nos testes.
 - [x] 1.3 **[NÚCLEO]** Incluir `cidade` em `MonumentoMapa` (`schemas.py`).
 
   Verificar com uma checagem nova no `testar_api.py`: todo item de `GET /monumentos` tem `cidade` em `{"Olinda", "Recife"}` e nenhum tem `qrcode_hash`. (RF06, HU07)
-- [ ] 1.4 **[NÚCLEO]** Abrir a PR do bloco 1 com o passo a passo de teste local. Pedir ao autor do backend para configurar `CORS_ORIGINS` no Render da API, com o domínio do novo site quando existir.
+- [x] 1.4 **[NÚCLEO]** Abrir a PR do bloco 1 com o passo a passo de teste local. Pedir ao autor do backend para configurar `CORS_ORIGINS` no Render da API, com o domínio do novo site quando existir.
 
   Verificar: a PR é aprovada e entra em `dev`. (RNF01)
-- [ ] 1.5 **[NÚCLEO]** Logo depois da aprovação, abrir a PR de `dev` para `main` com o bloco 1, sem esperar migração, e antes de qualquer PR do bloco 4 entrar em `dev`. O autor do backend aprova e a API é publicada.
+- [x] 1.5 **[NÚCLEO]** Logo depois da aprovação, abrir a PR de `dev` para `main` com o bloco 1, sem esperar migração, e antes de qualquer PR do bloco 4 entrar em `dev`. O autor do backend aprova e a API é publicada.
 
   Verificar:
   - antes do merge, `git log main..dev` não mostra commits dos blocos 4 ou 6;
@@ -59,26 +59,26 @@ O Neon nunca é usado nos testes.
 
 ## 2. Base do `web/` · branch `feat/web-base`
 
-- [ ] 2.1 **[NÚCLEO]** Criar o projeto com `npm create vite@9.4.0 web -- --template react-ts`.
+- [x] 2.1 **[NÚCLEO]** Criar o projeto com `npm create vite@9.4.0 web -- --template react-ts`.
   - Instalar as versões do `CLAUDE.md`: `react-router`, `maplibre-gl`, `qr-scanner`, `vite-plugin-pwa`, `@vitejs/plugin-basic-ssl` (dev) e `vite-plugin-svgr`.
   - Criar `.nvmrc` (22) e `engines`, deixar `strict` ativo e versionar o `package-lock.json`.
   - Se houver conflito de versão, parar e avisar, sem `--legacy-peer-deps`.
 
   Verificar: `npm ci && npm run build && npm run lint` passam. (RNF01, RNF05)
-- [ ] 2.2 **[NÚCLEO]** Montar a base visual:
+- [x] 2.2 **[NÚCLEO]** Montar a base visual:
   - copiar `design/tokens.css` para `web/src/estilos/tokens.css`, sem a seção "A SUBSTITUIR";
   - CSS global com Plus Jakarta Sans, fundo `--areia`, `env(safe-area-inset-*)`, regra de área de toque de 48 e `prefers-reduced-motion`;
   - copiar para `web/public/` as fotos, os selos, os rodapés, o logo e a ilustração do login, e para `web/src/assets/icones/` os ícones, com o svgr configurado.
 
   Verificar: uma página de teste mostra um ícone pintado por `currentColor`, a fonte certa e `/monumentos/1.jpg`. (RNF08, RNF05)
-- [ ] 2.3 **[NÚCLEO]** Criar os componentes básicos de `design/componentes.md` §1–4, 6, 7 e 11:
+- [x] 2.3 **[NÚCLEO]** Criar os componentes básicos de `design/componentes.md` §1–4, 6, 7 e 11:
   - Botão principal e secundário, com os estados normal, pressionado, desabilitado e carregando, e as variantes compacto e tracejado de demo;
   - Link de texto;
   - Campo de texto, com as variantes senha com olho e código com máscara;
   - Barra de abas, Barra de ação fixa e Aviso de estado.
 
   Verificar: uma tela de amostra temporária mostra todos os estados, comparados com `design/telas/01-login.html` e `05-monumento-olinda.html`, e as áreas de toque medem pelo menos 48 no DevTools. A amostra é apagada antes da PR. (RNF08, RNF05)
-- [ ] 2.4 **[NÚCLEO]** Criar `src/api.ts`:
+- [x] 2.4 **[NÚCLEO]** Criar `src/api.ts`:
   - `fetch` com `VITE_API_URL`;
   - token em `localStorage`, enviado como `Authorization: Bearer`;
   - erro com `detail` virando uma exceção com a mensagem da API;
@@ -88,14 +88,14 @@ O Neon nunca é usado nos testes.
   - Criar também `web/.env.example`.
 
   Verificar contra o servidor SQLite: login errado mostra "E-mail ou senha incorretos." no console de teste. (RF01, HU01)
-- [ ] 2.5 **[NÚCLEO]** Criar o contexto `sessao`:
+- [x] 2.5 **[NÚCLEO]** Criar o contexto `sessao`:
   - token, perfil de `/usuarios/me`, conquistas de `/diario` e `demo_mode` de `GET /`;
   - `entrar`, `sair` e `recarregar`;
   - guarda das rotas privadas.
   - Montar as rotas do D7 com telas provisórias e a Barra de abas nas 4 telas principais.
 
   Verificar: sem token, `/album` vai para `/login`; com token inválido, a primeira chamada leva ao login com "Sessão expirada". (RF01, HU01)
-- [ ] 2.6 **[NÚCLEO]** Criar a tela "Acordando o servidor…" (componentes §20), que chama `GET /` ao abrir, e a faixa "Sem conexão" (§19), com "Tentar de novo"/"Tentando…", ligada a `online`/`offline` e às falhas de rede do `api.ts`.
+- [x] 2.6 **[NÚCLEO]** Criar a tela "Acordando o servidor…" (componentes §20), que chama `GET /` ao abrir, e a faixa "Sem conexão" (§19), com "Tentar de novo"/"Tentando…", ligada a `online`/`offline` e às falhas de rede do `api.ts`.
 
   Verificar:
   - com o servidor desligado, a tela de espera aparece e some quando ele sobe;
