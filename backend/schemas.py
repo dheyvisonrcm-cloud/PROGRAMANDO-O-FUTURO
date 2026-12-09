@@ -86,6 +86,7 @@ class MonumentoMapa(BaseModel):
     pontos: int
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    cidade: Optional[str] = None  # 'Olinda' | 'Recife'
 
     class Config:
         from_attributes = True
