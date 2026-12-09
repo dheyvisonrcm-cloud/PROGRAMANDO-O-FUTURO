@@ -1,0 +1,12 @@
+.layout-abas {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.layout-abas__conteudo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

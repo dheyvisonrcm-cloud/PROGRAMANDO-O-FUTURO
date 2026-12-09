@@ -88,7 +88,7 @@ O Neon nunca é usado nos testes.
   - Criar também `web/.env.example`.
 
   Verificar contra o servidor SQLite: login errado mostra "E-mail ou senha incorretos." no console de teste. (RF01, HU01)
-- [ ] 2.5 **[NÚCLEO]** Criar o contexto `sessao`:
+- [x] 2.5 **[NÚCLEO]** Criar o contexto `sessao`:
   - token, perfil de `/usuarios/me`, conquistas de `/diario` e `demo_mode` de `GET /`;
   - `entrar`, `sair` e `recarregar`;
   - guarda das rotas privadas.
