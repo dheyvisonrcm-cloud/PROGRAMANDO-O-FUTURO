@@ -1,0 +1,127 @@
+/* Botões principal e secundário (componentes.md §1 e §2) */
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  width: 100%;
+  padding: 0 var(--esp-4);
+  border: none;
+  border-radius: var(--raio-medio);
+  font-family: var(--fonte);
+  font-weight: var(--peso-bold);
+  line-height: 1.2;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out,
+    background-color 0.12s ease-out;
+}
+
+.botao__icone {
+  display: inline-flex;
+  font-size: 22px;
+}
+
+.botao[data-carregando] {
+  cursor: progress;
+}
+
+/* ---------- Principal ---------- */
+.botao--principal {
+  min-height: var(--altura-botao);
+  background: var(--terracota);
+  color: var(--branco);
+  font-size: var(--texto-botao);
+  box-shadow: var(--sombra-dura);
+}
+
+.botao--principal:active:not(:disabled):not([data-carregando]) {
+  transform: translateY(2px);
+  box-shadow: var(--sombra-dura-pressionada);
+}
+
+.botao--principal.botao--noite {
+  box-shadow: 0 3px 0 var(--terracota-sombra-escura);
+}
+
+.botao--principal.botao--noite:active:not(:disabled):not([data-carregando]) {
+  box-shadow: 0 1px 0 var(--terracota-sombra-escura);
+}
+
+.botao--principal:disabled {
+  background: var(--desativado-fundo);
+  color: var(--azul-profundo);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Compacto ("Ver história" no cartão "Oxe"): 40 visual; a área de toque de 48 vem de .toque-48 */
+.botao--principal.botao--compacto {
+  min-height: var(--altura-botao-compacto);
+  border-radius: var(--raio-pequeno);
+  font-size: 16px;
+}
+
+/* ---------- Secundário ---------- */
+.botao--secundario,
+.botao--demo,
+.botao--escuro {
+  min-height: var(--altura-botao-secundario);
+  font-size: var(--texto-destaque);
+}
+
+.botao--secundario {
+  background: transparent;
+  color: var(--azul-profundo);
+  border: var(--borda-secundario) solid var(--azul-profundo);
+}
+
+.botao--secundario:active:not(:disabled):not([data-carregando]) {
+  background: rgba(2, 73, 91, 0.08);
+}
+
+/* Tracejado do modo demo */
+.botao--demo {
+  min-height: 50px;
+  background: transparent;
+  color: var(--azul-janela);
+  border: var(--borda-secundario) dashed var(--azul-janela);
+  font-size: 16px;
+}
+
+.botao--demo .botao__icone {
+  font-size: 20px;
+}
+
+.botao--demo:active:not(:disabled):not([data-carregando]) {
+  background: rgba(2, 122, 154, 0.08);
+}
+
+/* Preenchido em azul-profundo ("Ativar localização") */
+.botao--escuro {
+  background: var(--azul-profundo);
+  color: var(--creme);
+  border: var(--borda-secundario) solid var(--azul-profundo);
+}
+
+.botao--escuro:active:not(:disabled):not([data-carregando]) {
+  background: var(--noite);
+}
+
+.botao--secundario:disabled,
+.botao--demo:disabled,
+.botao--escuro:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Secundário em linha compacta: 48 */
+.botao--secundario.botao--compacto,
+.botao--demo.botao--compacto,
+.botao--escuro.botao--compacto {
+  min-height: var(--toque-minimo);
+}

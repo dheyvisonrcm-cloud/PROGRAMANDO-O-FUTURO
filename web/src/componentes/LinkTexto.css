@@ -1,0 +1,23 @@
+/* Link de texto (componentes.md §3 e "Áreas de toque") */
+.link-texto {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--esp-1);
+  border: none;
+  background: none;
+  font-family: var(--fonte);
+  font-size: var(--texto-corpo);
+  font-weight: var(--peso-bold);
+  line-height: 1.2;
+  color: var(--azul-janela);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  vertical-align: middle;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.link-texto:active {
+  color: var(--azul-profundo);
+}

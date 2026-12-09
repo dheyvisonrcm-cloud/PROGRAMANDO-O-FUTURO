@@ -1,0 +1,21 @@
+.mensagem-erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-rotulo);
+  color: var(--erro);
+}
+
+/* Vazia, não ocupa espaço nem cria vão no flex/grid, mas continua na árvore de acessibilidade
+   (display: none impediria o leitor de tela de anunciar quando a mensagem aparece). */
+.mensagem-erro:empty {
+  display: contents;
+}
+
+.mensagem-erro__icone {
+  flex: none;
+  font-size: 18px;
+  margin-top: 1px;
+}

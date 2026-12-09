@@ -1,0 +1,11 @@
+/* Spinner: anel com 25% da cor atual e o arco de cima na cor cheia.
+   O giro continua com prefers-reduced-motion (indica carregamento). */
+.spinner {
+  display: inline-block;
+  flex: none;
+  border-style: solid;
+  border-radius: 50%;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  animation: giro 0.8s linear infinite;
+}

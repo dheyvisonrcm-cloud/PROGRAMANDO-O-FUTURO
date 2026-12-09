@@ -1,0 +1,98 @@
+/* Campo de texto (componentes.md §4) */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.campo__rotulo {
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-rotulo);
+}
+
+.campo__caixa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--altura-campo);
+  padding: 0 14px;
+  background: var(--creme);
+  border: var(--borda-campo-largura) solid var(--borda-campo);
+  border-radius: var(--raio-pequeno);
+}
+
+/* Foco: borda de 2 em --azul-janela (o contorno extra evita mexer no layout) */
+.campo__caixa:focus-within {
+  border-color: var(--azul-janela);
+  box-shadow: 0 0 0 0.5px var(--azul-janela);
+}
+
+.campo--erro .campo__caixa {
+  border-color: var(--erro);
+}
+
+.campo__icone {
+  display: inline-flex;
+  flex: none;
+  font-size: 22px;
+  color: var(--azul-janela);
+}
+
+.campo__entrada {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: calc(var(--altura-campo) - 3px);
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--texto-campo);
+  color: var(--azul-profundo);
+}
+
+.campo__entrada::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+/* Mostrar/ocultar senha: 40 visual, área de 48 por .toque-48 */
+.campo__acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--azul-janela);
+  font-size: 22px;
+}
+
+.campo__acao:active {
+  background: rgba(2, 122, 154, 0.1);
+}
+
+.campo--desabilitado {
+  opacity: 0.5;
+}
+
+/* Código do QR: mono 18/600, espaçamento .12em */
+.campo--codigo .campo__entrada {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-codigo);
+  font-weight: var(--peso-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.campo__dica {
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-semibold);
+  line-height: var(--altura-linha-rotulo);
+}

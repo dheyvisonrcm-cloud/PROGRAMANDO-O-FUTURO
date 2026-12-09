@@ -71,7 +71,7 @@ O Neon nunca é usado nos testes.
   - copiar para `web/public/` as fotos, os selos, os rodapés, o logo e a ilustração do login, e para `web/src/assets/icones/` os ícones, com o svgr configurado.
 
   Verificar: uma página de teste mostra um ícone pintado por `currentColor`, a fonte certa e `/monumentos/1.jpg`. (RNF08, RNF05)
-- [ ] 2.3 **[NÚCLEO]** Criar os componentes básicos de `design/componentes.md` §1–4, 6, 7 e 11:
+- [x] 2.3 **[NÚCLEO]** Criar os componentes básicos de `design/componentes.md` §1–4, 6, 7 e 11:
   - Botão principal e secundário, com os estados normal, pressionado, desabilitado e carregando, e as variantes compacto e tracejado de demo;
   - Link de texto;
   - Campo de texto, com as variantes senha com olho e código com máscara;
