@@ -1,0 +1,3 @@
+# Só para desenvolvimento e testes locais (não vai para o Render).
+-r requirements.txt
+requests==2.34.2

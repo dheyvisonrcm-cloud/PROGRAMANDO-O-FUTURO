@@ -2,6 +2,7 @@
 .env
 .env.*
 *.env
+!.env.example
 
 # 2. Ambientes Virtuais do Python
 venv/
@@ -22,6 +23,7 @@ __pycache__/
 *.swo
 .DS_Store
 
-# 5. Arquivos Gerados Localmente (Geração de QR Codes / Imagens de Teste)
+# 5. Arquivos Gerados Localmente (Geração de QR Codes / Imagens de Teste / Banco SQLite de teste)
+*.sqlite3
 backend/static/qrcodes/*
 !backend/static/qrcodes/.gitkeep

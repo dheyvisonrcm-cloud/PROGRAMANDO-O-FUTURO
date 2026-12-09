@@ -1,14 +1,12 @@
-fastapi
-uvicorn
-pymysql
-cryptography
-sqlalchemy
-python-dotenv
-qrcode
-pillow
-pydantic[email]
-email-validator
-bcrypt
-pyjwt
-psycopg2-binary
-requests
+# Dependências do backend em produção (Render), com versões fixas.
+# Conferidas em 08/12/2026 com Python 3.13: instalação limpa e teste das rotas principais.
+# Não atualize sem testar localmente antes. Ferramentas de teste ficam em requirements-dev.txt.
+fastapi==0.165.2
+uvicorn==0.56.0
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+pydantic[email]==2.14.4
+email-validator==2.4.0
+python-dotenv==1.2.4
+bcrypt==5.1.0
+pyjwt==2.15.1
