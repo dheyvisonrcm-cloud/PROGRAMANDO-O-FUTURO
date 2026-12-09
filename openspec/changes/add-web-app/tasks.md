@@ -65,7 +65,7 @@ O Neon nunca é usado nos testes.
   - Se houver conflito de versão, parar e avisar, sem `--legacy-peer-deps`.
 
   Verificar: `npm ci && npm run build && npm run lint` passam. (RNF01, RNF05)
-- [ ] 2.2 **[NÚCLEO]** Montar a base visual:
+- [x] 2.2 **[NÚCLEO]** Montar a base visual:
   - copiar `design/tokens.css` para `web/src/estilos/tokens.css`, sem a seção "A SUBSTITUIR";
   - CSS global com Plus Jakarta Sans, fundo `--areia`, `env(safe-area-inset-*)`, regra de área de toque de 48 e `prefers-reduced-motion`;
   - copiar para `web/public/` as fotos, os selos, os rodapés, o logo e a ilustração do login, e para `web/src/assets/icones/` os ícones, com o svgr configurado.

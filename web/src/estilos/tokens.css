@@ -1,0 +1,167 @@
+/* =========================================================================
+   RecGO · tokens de design
+   Extraídos das telas do protótipo (handoff/telas). Valores fiéis ao design;
+   nenhum valor foi "corrigido". Onde houver tom quase igual no protótipo,
+   o token é o oficial e o tom antigo está em "A SUBSTITUIR" no fim do arquivo.
+   Fonte: Plus Jakarta Sans (Google Fonts) · Ícones: Material Symbols Rounded 500
+   ========================================================================= */
+
+/* Cópia de design/tokens.css, sem a seção "A SUBSTITUIR".
+   A fonte é carregada por <link> no index.html (no lugar do @import original). */
+
+:root {
+  /* ---------- Cores · base ---------- */
+  --azul-profundo: #02495B;      /* texto principal, contornos, botão secundário, faixa "Sem conexão", card "Visse?", aba inativa */
+  --areia: #F5EFE0;              /* fundo de todas as telas e das barras de ação fixas; fundo do mapa */
+  --creme: #FDF4E1;              /* cartões, campos, barra de abas, bandeja da Prévia, texto sobre fundo escuro */
+  --terracota: #D25316;          /* botão principal, aba ativa, marcador do usuário, tag de cidade, "Oxe, você chegou!" */
+  --terracota-sombra: #A3400F;   /* sombra dura sob botões terracota */
+  --terracota-sombra-escura: #8E360B; /* sombra dura do botão sobre fundo --noite (Escanear QR) */
+  --dourado: #F7B22F;            /* arcos, borda/halo do pin acordado, barra de progresso, selinho de nível, borda do cartão "Oxe" */
+  --azul-janela: #027A9A;        /* links, ícones dos campos, anel de 80 m, cone de direção, botão tracejado do modo demo */
+  --noite: #0D2B33;              /* fundo da tela Escanear QR */
+  --azulejo: #2456A4;            /* losangos do padrão de azulejo (colunas do arco do Monumento) */
+  --pergaminho: #EADFC6;         /* fundo de foto/selo sem imagem (espaço reservado listrado) */
+  --pergaminho-claro: #F6EEDC;   /* listra clara do espaço reservado */
+  --branco: #FFFFFF;             /* texto sobre terracota; borda do marcador do usuário */
+
+  /* ---------- Cores · estados ---------- */
+  --verde: #366D35;              /* sucesso e resgatado: check do pin, aviso "já está no seu álbum", alternativa certa, "Subiu de nível!" */
+  --erro: #B5420F;               /* mensagem de erro sobre fundo claro (Login, Cadastro, código do QR) */
+  --erro-fundo: #F8E3D6;         /* fundo da alternativa errada do quiz */
+  --erro-texto: #8E360B;         /* texto da alternativa errada do quiz */
+  --erro-claro: #FFB48A;         /* borda/ícone de erro sobre --noite (QR fora do raio, código inválido) */
+  --erro-texto-claro: #FFE3D3;   /* texto de erro sobre --noite */
+  --cinza-pin: #7C8486;          /* borda do pin adormecido; cadeado do selo bloqueado no Álbum */
+  --cinza-bloqueado: #5E6668;    /* nome do selo bloqueado no Álbum */
+  --bloqueado-listra-1: #E6E1D4; /* listras do selo bloqueado no Álbum */
+  --bloqueado-listra-2: #EEEADF;
+
+  /* ---------- Cores · transparências usadas ---------- */
+  --adormecido-fundo: rgba(2, 73, 91, .07);   /* aviso "Dormindo" (Prévia, Monumento) */
+  --acordado-fundo: rgba(247, 178, 47, .22);  /* aviso "Oxe, você chegou! Este monumento acordou." */
+  --aviso-escuro-fundo: rgba(247, 178, 47, .16); /* aviso dourado sobre --noite (QR) */
+  --erro-escuro-fundo: rgba(255, 180, 138, .14); /* erro sobre --noite (QR) */
+  --borda-campo: rgba(2, 73, 91, .20);        /* borda dos campos de texto e das alternativas do quiz */
+  --borda-suave: rgba(2, 73, 91, .12);        /* borda superior da barra de abas e das barras fixas */
+  --trilho-inativo: rgba(2, 73, 91, .18);     /* traços inativos do indicador de camada; contorno do selo bloqueado */
+  --desativado-fundo: rgba(2, 73, 91, .12);   /* botão principal desativado ("Chegue perto para concluir") */
+  --aba-ativa-fundo: rgba(210, 83, 22, .14);  /* arco atrás do ícone da aba ativa */
+  --anel-fundo: rgba(2, 122, 154, .09);       /* preenchimento do anel de 80 m */
+  --anel-linha: rgba(2, 122, 154, .55);       /* contorno do anel de 80 m */
+  --placeholder: rgba(2, 73, 91, .45);        /* texto de exemplo nos campos (abaixo do AA, ver README) */
+
+  /* ---------- Cores · identidade (cor de cada monumento) ---------- */
+  --fachada-azul: var(--dourado);  /* decisão 07/12: todos os selos em dourado */
+  --fachada-coral: var(--dourado);  /* decisão 07/12: todos os selos em dourado */
+  --fachada-verde: var(--dourado);  /* decisão 07/12: todos os selos em dourado */
+  --fachada-rosa: var(--dourado);  /* decisão 07/12: todos os selos em dourado */
+  --fachada-amarela: var(--dourado);  /* decisão 07/12: todos os selos em dourado */
+  --telhado: #B9542B;            /* telhados do casario (Perfil) */
+  --madeira: #8E360B;            /* portas do casario (Perfil) */
+  --frevo-vermelho: #E2272E;     /* sombrinha do card "Visse?" — nunca com texto */
+  --frevo-amarelo: #F7B22F;
+  --frevo-verde: #2E9E4F;
+  --frevo-azul: #1D5FB8;
+
+  /* ---------- Cores · estilo do mapa (OpenFreeMap Positron recolorido) ---------- */
+  --mapa-fundo: #F5EFE0;
+  --mapa-agua: #BCDDE4;          /* mar, rio, canais */
+  --mapa-verde: #D3E2C2;         /* praças e parques */
+  --mapa-solo: #EFE6D1;          /* uso do solo */
+  --mapa-predio: #EADCC2;        /* edificações (sem 3D) */
+  --mapa-predio-contorno: #E0CFAF;
+  --mapa-rua: #FFFBF1;
+  --mapa-rua-contorno: #E2D2B2;
+  --mapa-rotulo: #02495B;        /* nomes de lugares */
+  --mapa-rotulo-agua: #027A9A;   /* nomes de rio/mar; halo dos rótulos = --mapa-fundo */
+
+  /* ---------- Tipografia ---------- */
+  --fonte: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --fonte-mono: ui-monospace, Menlo, monospace;  /* código de 8 caracteres do QR */
+  --peso-regular: 400;
+  --peso-semibold: 600;
+  --peso-bold: 700;
+  --peso-extrabold: 800;
+
+  --texto-display: 30px;   /* 800 · 1.1  — "Cabra da peste!" (Recompensa) */
+  --texto-titulo: 24px;    /* 800 · 1.15 — título de tela, nome do monumento, pergunta do quiz */
+  --texto-botao: 18px;     /* 700 · 1    — botão principal */
+  --texto-destaque: 17px;  /* 800 · 1.3  — título de cartão, nome da missão, "Oxe, você chegou!"; 700 no botão secundário */
+  --texto-corpo: 15px;     /* 400 · 1.6  — pílula de lore, descrições */
+  --texto-rotulo: 14px;    /* 600 · 1.4  — rótulo de campo, avisos de estado, dicas, links */
+  --texto-legenda: 12px;   /* 700 · 1.3  — selinhos, tag de cidade, abas, "CAMADA 1 DE 3" (caixa alta, +0.04em) */
+  --texto-campo: 16px;     /* 400 — valor digitado nos campos (16 evita zoom no foco em navegadores móveis) */
+  --texto-codigo: 18px;    /* 600 mono, letter-spacing .12em — código do QR */
+
+  --altura-linha-display: 1.1;
+  --altura-linha-titulo: 1.15;
+  --altura-linha-destaque: 1.3;
+  --altura-linha-corpo: 1.6;
+  --altura-linha-rotulo: 1.4;
+  --altura-linha-legenda: 1.3;
+
+  /* ---------- Espaçamento ---------- */
+  --esp-1: 4px;
+  --esp-2: 8px;            /* rótulo → campo, entre botões empilhados */
+  --esp-3: 12px;           /* padding superior das barras fixas, padding de aviso (vertical) */
+  --esp-4: 16px;           /* entre blocos de uma tela, padding interno de cartão */
+  --esp-5: 20px;           /* MARGEM LATERAL de todas as telas */
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --margem-tela: 20px;     /* margem lateral única (cabeçalho, conteúdo, arco, barras fixas) */
+  --topo-conteudo: 44px;   /* barra de status (32) + 12 */
+
+  /* ---------- Alturas ---------- */
+  --altura-status: 32px;          /* barra de status (no app real: env(safe-area-inset-top)) */
+  --altura-botao: 56px;           /* botão principal — usar como min-height */
+  --altura-botao-secundario: 54px;/* botão secundário (48 em linhas compactas) */
+  --altura-botao-compacto: 40px;  /* "Ver história" no cartão "Oxe" (pendência: subir para 48) */
+  --altura-campo: 52px;           /* campo de texto */
+  --altura-abas: 56px;            /* barra de abas, + margem segura inferior */
+  --altura-gestos: 24px;          /* margem segura inferior desenhada (barra de gestos Android) */
+  --toque-minimo: 48px;           /* área mínima de toque */
+  --botao-icone: 44px;            /* voltar/salvar/favoritar no cabeçalho */
+  --botao-centralizar: 50px;      /* "Centralizar em mim" no mapa */
+  --pin-tamanho: 52px;            /* pin com foto (adormecido e resgatado) */
+  --pin-tamanho-acordado: 60px;   /* pin acordado */
+
+  /* ---------- Raios ---------- */
+  --raio-pequeno: 12px;    /* campos, avisos, selos do Álbum, botões compactos */
+  --raio-medio: 16px;      /* botões principal e secundário, alternativas do quiz, "Centralizar em mim" */
+  --raio-card: 24px;       /* cartões, cartão "Oxe", bandeja da Prévia, card "Visse?" */
+  --raio-pilula: 999px;    /* selinhos, tag de cidade, nível e pontos */
+  --raio-aparelho: 30px;   /* cantos do frame no protótipo (não usar no app) */
+  /* arco das fotos: border-radius = metade da largura do arco (calcular) */
+
+  /* ---------- Bordas ---------- */
+  --borda-campo-largura: 1.5px;   /* campos; foco = 2px --azul-janela */
+  --borda-secundario: 2px;        /* botão secundário, alternativas do quiz, cartão "Oxe" */
+  --borda-pin: 3px;               /* pin com foto */
+  --borda-arco: 6px;              /* arco dourado do Monumento */
+
+  /* ---------- Sombras ---------- */
+  --sombra-dura: 0 3px 0 var(--terracota-sombra);            /* botão principal (normal) */
+  --sombra-dura-pressionada: 0 1px 0 var(--terracota-sombra);/* botão principal pressionado (+ translateY(2px)) */
+  --sombra-flutuante: 0 2px 12px rgba(2, 73, 91, .18);       /* pílulas sobre o mapa, "Centralizar em mim" */
+  --sombra-cartao: 0 12px 32px rgba(2, 73, 91, .28);         /* cartão "Oxe" */
+  --sombra-bandeja: 0 -10px 30px rgba(0, 0, 0, .15);         /* bandeja da Prévia */
+  --sombra-barra-fixa: 0 -6px 18px rgba(2, 40, 50, .08);     /* barras de ação fixas */
+  --sombra-pin: drop-shadow(0 3px 4px rgba(2, 73, 91, .3));  /* filter do pin com foto */
+  --halo-acordado: 0 0 0 4px rgba(247, 178, 47, .35), 0 0 16px 5px rgba(247, 178, 47, .5); /* halo FIXO do pin acordado */
+
+  /* ---------- Movimento ---------- */
+  --curva-pop: cubic-bezier(.2, 1.4, .4, 1);  /* entrada do cartão "Oxe" (leve quique) */
+  --dur-zzz: 2.4s;           /* "zzz" do pin adormecido */
+  --dur-anel-acordado: 1.6s; /* anel do pin acordado */
+  --dur-onda: 2.6s;          /* onda do anel de 80 m */
+  --dur-pop: .5s;
+  --dur-subir: .35s;         /* bandeja da Prévia */
+  --dur-scan: 2.4s;          /* linha de leitura do QR */
+  --dur-giro: .9s;           /* spinners */
+
+  /* ---------- Layout ---------- */
+  --frame-largura: 360px;  /* largura de referência do design — o app ocupa 100% da largura */
+  --frame-altura: 800px;
+  --raio-80m: 80;          /* metros — raio de proximidade que acorda o monumento */
+}

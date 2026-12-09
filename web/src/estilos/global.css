@@ -1,0 +1,214 @@
+/* =========================================================================
+   RecGO · estilos globais
+   Base comum a todas as telas. Valores sempre pelos tokens de tokens.css.
+   ========================================================================= */
+
+/* ---------- Áreas seguras (notch e barra de gestos) ----------
+   Precisam de viewport-fit=cover no <meta name="viewport"> do index.html. */
+:root {
+  --seguro-topo: env(safe-area-inset-top, 0px);
+  --seguro-base: env(safe-area-inset-bottom, 0px);
+  --seguro-esquerda: env(safe-area-inset-left, 0px);
+  --seguro-direita: env(safe-area-inset-right, 0px);
+
+  /* Topo do conteúdo: no design, barra de status (32) + 12; no app, área segura + 12 */
+  --topo-tela: calc(var(--seguro-topo) + var(--esp-3));
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--fonte);
+  font-size: var(--texto-corpo);
+  font-weight: var(--peso-regular);
+  line-height: var(--altura-linha-corpo);
+  color: var(--azul-profundo);
+  background: var(--areia);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--seguro-esquerda);
+  padding-right: var(--seguro-direita);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Foco visível só para teclado e leitores de tela */
+:focus-visible {
+  outline: 2px solid var(--azul-janela);
+  outline-offset: 2px;
+}
+
+/* ---------- Área de toque mínima de 48 × 48 (componentes.md, "Áreas de toque") ----------
+   O desenho não muda: um pseudo-elemento invisível, centralizado no elemento,
+   ocupa no mínimo 48 × 48. Use em botões de ícone e em links de texto. */
+.toque-48 {
+  position: relative;
+}
+
+.toque-48::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--toque-minimo));
+  height: max(100%, var(--toque-minimo));
+  transform: translate(-50%, -50%);
+}
+
+/* Texto só para leitores de tela */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Animações comuns (tabela de componentes.md) ----------
+   Só transform e opacity. As do mapa e do QR ficam nos próprios componentes. */
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop-suave {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes aviso {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.anima-pop {
+  animation: pop var(--dur-pop) var(--curva-pop) both;
+}
+
+.anima-pop-suave {
+  animation: pop-suave 0.35s ease-out both;
+}
+
+.anima-subir {
+  animation: subir var(--dur-subir) ease-out both;
+}
+
+.anima-aviso {
+  animation: aviso 0.25s ease-out both;
+}
+
+/* Com movimento reduzido vale a última coluna da tabela de animações.
+   O giro dos spinners continua, porque indica carregamento. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .anima-pop {
+    animation: aparecer 0.2s ease-out both;
+  }
+
+  .anima-pop-suave,
+  .anima-aviso {
+    animation: aparecer 0.25s ease-out both;
+  }
+
+  .anima-subir {
+    animation: none;
+  }
+}
