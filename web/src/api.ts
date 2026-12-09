@@ -93,11 +93,20 @@ type Opcoes = {
   privada?: boolean
   /** Na rota privada, 403 é resposta de negócio (não encerra a sessão). Ex.: quiz bônus sem resgate. */
   manter403?: boolean
+  /** false: a falha de rede não dispara "sem-conexao" (usado na espera do servidor acordando). */
+  avisarSemConexao?: boolean
   sinal?: AbortSignal
 }
 
 async function requisitar<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
-  const { metodo = 'GET', corpo, privada = false, manter403 = false, sinal } = opcoes
+  const {
+    metodo = 'GET',
+    corpo,
+    privada = false,
+    manter403 = false,
+    avisarSemConexao = true,
+    sinal,
+  } = opcoes
   const cabecalhos: Record<string, string> = { Accept: 'application/json' }
   if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json'
 
@@ -121,7 +130,7 @@ async function requisitar<T>(caminho: string, opcoes: Opcoes = {}): Promise<T> {
   } catch (erro) {
     if (erro instanceof ErroApi) throw erro
     if (erro instanceof DOMException && erro.name === 'AbortError') throw erro
-    avisar('sem-conexao')
+    if (avisarSemConexao) avisar('sem-conexao')
     throw new ErroApi(MENSAGEM_SEM_CONEXAO, 0, 'rede')
   }
   avisar('conectado')
@@ -282,7 +291,8 @@ export type Diario = {
 // ---------------------------------------------------------------- rotas
 
 /** GET /: também acorda o servidor do Render. */
-export const status = (sinal?: AbortSignal) => requisitar<StatusApi>('/', { sinal })
+export const status = (opcoes: { sinal?: AbortSignal; avisarSemConexao?: boolean } = {}) =>
+  requisitar<StatusApi>('/', opcoes)
 
 export const cadastrar = (dados: { nome: string; email: string; senha: string }) =>
   requisitar<Usuario>('/cadastrar', { metodo: 'POST', corpo: dados })

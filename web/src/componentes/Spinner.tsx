@@ -5,13 +5,15 @@ type Props = {
   tamanho?: number
   /** Largura do anel em px. */
   espessura?: number
+  /** Classe extra, para trocar as cores do anel (ex.: tela "Acordando"). */
+  className?: string
 }
 
 /** Anel girando na cor do texto (currentColor). É decorativo: o texto ao lado diz o que está acontecendo. */
-export default function Spinner({ tamanho = 20, espessura = 3 }: Props) {
+export default function Spinner({ tamanho = 20, espessura = 3, className }: Props) {
   return (
     <span
-      className="spinner"
+      className={className ? `spinner ${className}` : 'spinner'}
       aria-hidden="true"
       style={{ width: tamanho, height: tamanho, borderWidth: espessura }}
     />

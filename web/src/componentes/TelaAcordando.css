@@ -1,0 +1,47 @@
+/* Tela "Acordando o servidor" (componentes.md §20): tela cheia --areia, centralizada.
+   Entra com um atraso curto, para não piscar quando o servidor já está acordado e responde rápido. */
+.tela-acordando {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: var(--topo-tela) var(--esp-8) calc(var(--esp-8) + var(--seguro-base));
+  background: var(--areia);
+  color: var(--azul-profundo);
+  text-align: center;
+  animation: aparecer 0.3s ease-out 0.4s both;
+}
+
+.tela-acordando__logo {
+  width: 220px;
+  height: auto;
+}
+
+/* Anel rgba(2,73,91,.15) com arco --terracota, 1 s por volta. */
+.spinner.tela-acordando__spinner {
+  border-color: rgba(2, 73, 91, 0.15);
+  border-top-color: var(--terracota);
+  animation-duration: 1s;
+}
+
+.tela-acordando__textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  max-width: 320px;
+}
+
+.tela-acordando__titulo {
+  font-size: var(--texto-titulo);
+  font-weight: var(--peso-extrabold);
+  line-height: var(--altura-linha-titulo);
+}
+
+.tela-acordando__apoio {
+  font-size: var(--texto-rotulo);
+  font-weight: var(--peso-semibold);
+  line-height: 1.5;
+  text-wrap: pretty;
+}

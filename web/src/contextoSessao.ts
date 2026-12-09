@@ -9,6 +9,8 @@ export type Sessao = {
   diario: api.Diario | null
   /** Ids dos monumentos já resgatados (conquistas do diário). */
   resgatados: ReadonlySet<number>
+  /** false até GET / responder. Enquanto isso, o App mostra a tela "Acordando o servidor…". */
+  servidorAcordado: boolean
   demoMode: boolean
   /** true depois de um 401/403 em rota privada, até o próximo login. O Login mostra o aviso. */
   sessaoExpirada: boolean

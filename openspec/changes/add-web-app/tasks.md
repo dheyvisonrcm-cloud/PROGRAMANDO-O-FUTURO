@@ -95,7 +95,7 @@ O Neon nunca é usado nos testes.
   - Montar as rotas do D7 com telas provisórias e a Barra de abas nas 4 telas principais.
 
   Verificar: sem token, `/album` vai para `/login`; com token inválido, a primeira chamada leva ao login com "Sessão expirada". (RF01, HU01)
-- [ ] 2.6 **[NÚCLEO]** Criar a tela "Acordando o servidor…" (componentes §20), que chama `GET /` ao abrir, e a faixa "Sem conexão" (§19), com "Tentar de novo"/"Tentando…", ligada a `online`/`offline` e às falhas de rede do `api.ts`.
+- [x] 2.6 **[NÚCLEO]** Criar a tela "Acordando o servidor…" (componentes §20), que chama `GET /` ao abrir, e a faixa "Sem conexão" (§19), com "Tentar de novo"/"Tentando…", ligada a `online`/`offline` e às falhas de rede do `api.ts`.
 
   Verificar:
   - com o servidor desligado, a tela de espera aparece e some quando ele sobe;
