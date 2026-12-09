@@ -78,7 +78,7 @@ O Neon nunca é usado nos testes.
   - Barra de abas, Barra de ação fixa e Aviso de estado.
 
   Verificar: uma tela de amostra temporária mostra todos os estados, comparados com `design/telas/01-login.html` e `05-monumento-olinda.html`, e as áreas de toque medem pelo menos 48 no DevTools. A amostra é apagada antes da PR. (RNF08, RNF05)
-- [ ] 2.4 **[NÚCLEO]** Criar `src/api.ts`:
+- [x] 2.4 **[NÚCLEO]** Criar `src/api.ts`:
   - `fetch` com `VITE_API_URL`;
   - token em `localStorage`, enviado como `Authorization: Bearer`;
   - erro com `detail` virando uma exceção com a mensagem da API;
