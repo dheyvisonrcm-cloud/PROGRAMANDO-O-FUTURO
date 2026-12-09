@@ -1,7 +1,4 @@
-> ⚠️ **Em atualização para o MVP de 15/12/2026.** Este README descreve a versão
-> anterior do projeto. O novo front-end está em `web/` (React); a pasta
-> `frontend/` é o site antigo, mantido só como plano B. Contexto atual,
-> regras e documentação: veja `CLAUDE.md` e a pasta `docs/`.
+
 
 # 🏛️ RecGo – Trilhas da História: Recife & Olinda
 
@@ -130,3 +127,7 @@ python testar_api.py
 - Trilhas com recompensa.
 - Códigos de QR aleatórios.
 
+> ⚠️ **Em atualização para o MVP futuro.** Este README descreve a versão
+> anterior do projeto. O novo front-end está em `web/` (React); a pasta
+> `frontend/` é o site antigo, mantido só como plano B. Contexto atual,
+> regras e documentação: veja `CLAUDE.md` e a pasta `docs/`.
