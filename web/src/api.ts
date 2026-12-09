@@ -7,7 +7,10 @@
 
 // ---------------------------------------------------------------- configuração
 
-const URL_PADRAO_DEV = 'http://localhost:8000'
+// Em dev sem VITE_API_URL, as chamadas vão para /api no próprio site, e o proxy do
+// vite.config.ts repassa para o servidor local (http://127.0.0.1:8000). Assim o celular na rede
+// local também alcança a API. No build, VITE_API_URL é obrigatória.
+const URL_PADRAO_DEV = '/api'
 
 function urlBase(): string {
   const url = import.meta.env.VITE_API_URL?.trim()
