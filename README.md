@@ -1,8 +1,3 @@
-> ⚠️ **Em atualização para o MVP de 15/12/2026.** Este README descreve a versão
-> anterior do projeto. O novo front-end está em `web/` (React); a pasta
-> `frontend/` é o site antigo, mantido só como plano B. Contexto atual,
-> regras e documentação: veja `CLAUDE.md` e a pasta `docs/`.
-
 # 🏛️ RecGo – Trilhas da História: Recife & Olinda
 
 Guia turístico gamificado com IA para descobrir e vivenciar a história de Recife e Olinda. O visitante explora monumentos, escaneia QR Codes no local, aprende com pílulas curtas de lore, cumpre missões e coleciona selos digitais.

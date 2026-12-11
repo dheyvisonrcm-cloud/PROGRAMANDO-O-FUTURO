@@ -1,9 +1,0 @@
-schema: spec-driven
-context: |
-  Escreva todos os artefatos em português do Brasil.
-  Antes de propor, leia CLAUDE.md, docs/requisitos.md e design/README.md.
-  Prazo: MVP apresentado em 15/12/2026. Fora dos requisitos, não proponha.
-rules:
-  tasks:
-    - Cada tarefa cabe em no máximo 2 horas
-    - Cada tarefa cita o RF ou a HU que atende
