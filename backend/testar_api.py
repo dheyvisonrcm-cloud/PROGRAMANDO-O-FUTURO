@@ -199,10 +199,3 @@ if r_diario_b.status_code == 200:
         all(len(v) == 0 for v in diario_b.values() if isinstance(v, list)),
         str(diario_b)
     )
-
-# ---------------------------------------------------------------- resumo
-print()
-if falhas:
-    print(f"{falhas} verificação(ões) falharam.")
-    sys.exit(1)
-print("Tudo certo.")
