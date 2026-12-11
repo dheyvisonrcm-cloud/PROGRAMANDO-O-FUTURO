@@ -125,3 +125,4 @@ python testar_api.py
 - Trilhas com recompensa.
 - Códigos de QR aleatórios.
 
+
