@@ -33,7 +33,7 @@ O Neon nunca é usado nos testes.
 
 ## 1. Backend mínimo · branch `feat/cors-e-cidade`
 
-- [x] 1.1 **[NÚCLEO]** Criar `backend/servidor_sqlite.py` conforme o D1 do design:
+- [ ] 1.1 **[NÚCLEO]** Criar `backend/servidor_sqlite.py` conforme o D1 do design:
   - variáveis padrão de desenvolvimento;
   - troca de `database.engine` e `database.SessionLocal` por SQLite temporário antes de importar `main`;
   - cópia pelo ORM dos dados de `popular_mvp_postgres.sql`: 14 monumentos com os códigos antigos, cidade e coordenadas, 3 trilhas, 3 missões com os monumentos exigidos e brindes, mais 3 pílulas aprovadas de teste por monumento;
@@ -41,10 +41,10 @@ O Neon nunca é usado nos testes.
   - incluir `*.sqlite3` no `.gitignore`.
 
   Verificar: o servidor sobe sem `.env` do Neon e o `testar_api.py` atual passa inteiro contra ele, sem mudanças. (RNF01, RF01)
-- [x] 1.2 **[NÚCLEO]** Ler as origens do CORS de `CORS_ORIGINS` (vírgulas, espaços ignorados), com padrão no site antigo e em `http://localhost:5173`. Documentar a variável num `backend/.env.example`, sem segredos.
+- [ ] 1.2 **[NÚCLEO]** Ler as origens do CORS de `CORS_ORIGINS` (vírgulas, espaços ignorados), com padrão no site antigo e em `http://localhost:5173`. Documentar a variável num `backend/.env.example`, sem segredos.
 
   Verificar no servidor SQLite: `curl -i -H "Origin: http://localhost:5173" http://localhost:8000/` traz `access-control-allow-origin`; com `Origin: https://exemplo.com`, não traz. (RNF01, RF01)
-- [x] 1.3 **[NÚCLEO]** Incluir `cidade` em `MonumentoMapa` (`schemas.py`).
+- [ ] 1.3 **[NÚCLEO]** Incluir `cidade` em `MonumentoMapa` (`schemas.py`).
 
   Verificar com uma checagem nova no `testar_api.py`: todo item de `GET /monumentos` tem `cidade` em `{"Olinda", "Recife"}` e nenhum tem `qrcode_hash`. (RF06, HU07)
 - [ ] 1.4 **[NÚCLEO]** Abrir a PR do bloco 1 com o passo a passo de teste local. Pedir ao autor do backend para configurar `CORS_ORIGINS` no Render da API, com o domínio do novo site quando existir.

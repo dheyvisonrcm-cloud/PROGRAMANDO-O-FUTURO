@@ -1,4 +1,3 @@
-import os
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import text
@@ -26,18 +25,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Origens aceitas pelo CORS: lista separada por vírgulas em CORS_ORIGINS.
-# Sem a variável (ou vazia), vale o site antigo e o Vite local.
-CORS_ORIGINS_PADRAO = "https://programando-o-futuro-1.onrender.com,http://localhost:5173"
-CORS_ORIGINS = [
-    origem.strip()
-    for origem in (os.getenv("CORS_ORIGINS") or CORS_ORIGINS_PADRAO).split(",")
-    if origem.strip()
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
+    allow_origins=[
+        "https://programando-o-futuro-1.onrender.com",
+    ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

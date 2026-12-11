@@ -72,11 +72,6 @@ r = chamar("GET", "/monumentos")
 checar("GET /monumentos", r.status_code == 200, r.text)
 if r.status_code == 200 and not r.json():
     print("      (aviso: lista vazia, os monumentos ainda estão sem latitude/longitude)")
-if r.status_code == 200:
-    monumentos = r.json()
-    checar("GET /monumentos: todos com cidade (Olinda ou Recife) e sem qrcode_hash",
-           all(m.get("cidade") in {"Olinda", "Recife"} and "qrcode_hash" not in m for m in monumentos),
-           str([m for m in monumentos if m.get("cidade") not in {"Olinda", "Recife"} or "qrcode_hash" in m]))
 
 r = chamar("GET", "/trilhas")
 checar("GET /trilhas (3 trilhas)", r.status_code == 200 and len(r.json()) == 3, r.text)
